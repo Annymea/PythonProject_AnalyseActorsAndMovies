@@ -1,5 +1,28 @@
+from database import init_database
+from api import api_connection
+
+
 def main() -> None:
-    print("Hello World")
+ 
+    #first create database
+    if not init_database.create_database():
+        print("Could not create database")
+        return
+
+    #read csv
+    actors_list : list[tuple[str, str, int]] = init_database.read_actors_from_csv()
+    if not actors_list: 
+        print("Could not extract actors from csv")
+        return 
+
+    #insert into db
+    if not init_database.import_actors_to_db(actors_list):
+        print("Could not import actors into db")
+        return
+
+    #get first data from api   
+    token: str | None = api_connection.init_api_connection()
+    api_connection.test_request(token)
 
 if __name__ == "__main__":
     main()

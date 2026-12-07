@@ -1,26 +1,34 @@
 import requests
 import os
 from dotenv import load_dotenv
+import config
 
-load_dotenv()
+def init_api_connection() -> str | None:
+    load_dotenv(dotenv_path = config.ENV_PATH)
+    token = os.getenv("TMDB_TOKEN")
+    return token
 
-base_url: str = "https://api.themoviedb.org/3"
-token: str | None = os.getenv("TMDB_TOKEN")
 
-if not token:
-    raise ValueError("TMDB_TOKEN wurde nicht gefunden. Bitte in der .env-Datei setzen.")
+def check_token(token: str | None) -> bool:
+    if not token:
+        raise ValueError("TMDB_TOKEN not found. Please add in .env")
+    return True
 
-url: str = f"{base_url}/search/movie"
-headers: dict[str, str] = {
-    "accept": "application/json",
-    "Authorization": f"Bearer {token}",
-}
 
-response = requests.get(url, params={"query": "Herr der Ringe"}, headers=headers, timeout=10)
-print("Status:", response.status_code)
+def test_request(token: str | None) -> None:
+    if not check_token(token):
+        return
+    url: str = f"{config.TMDB_BASE_URL}/search/movie"
+    headers: dict[str, str] = {
+        "accept": "application/json",
+        "Authorization": f"Bearer {token}",
+    }
 
-if response.ok:
-    data = response.json()
-    print("Treffer:", len(data.get("results", [])))
-else:
-    print("Fehler:", response.text)
+    response = requests.get(url, params={"query": "Herr der Ringe"}, headers=headers, timeout=10)
+    print("Status:", response.status_code)
+
+    if response.ok:
+        data = response.json()
+        print("Treffer:", len(data.get("results", [])))
+    else:
+        print("Fehler:", response.text)
