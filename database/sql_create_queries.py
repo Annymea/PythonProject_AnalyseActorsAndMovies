@@ -1,8 +1,10 @@
 create_actors_table = """
     CREATE TABLE IF NOT EXISTS actors (
         actor_id INTEGER PRIMARY KEY,
+        tmdb_actor_id INTEGER UNIQUE,
+        image_url TEXT,
         first_name TEXT NOT NULL,
-        last_name TEXT NOT NULL,
+        last_name TEXT,
         biography TEXT,
         birthdate DATE, 
         ranking INTEGER 

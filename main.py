@@ -1,5 +1,7 @@
 from database import init_database
+from database import database_functions
 from api import api_connection
+from api import api_functions
 
 
 def main() -> None:
@@ -23,6 +25,10 @@ def main() -> None:
     #get first data from api   
     token: str | None = api_connection.init_api_connection()
     api_connection.test_request(token)
+
+    actors = database_functions.get_all_actors()
+
+    api_functions.get_actor_profiles(token, actors)
 
 if __name__ == "__main__":
     main()

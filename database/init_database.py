@@ -66,5 +66,3 @@ def import_actors_to_db(actors: list[tuple[str, str, int]]) -> bool:
         print("Failed to import actors from csv:", e)
         return False
 
-def import_additional_actor_data():
-    return
