@@ -12,4 +12,5 @@ def get_actor_profiles(token: str, actor_names: list[tuple[str, str]]):
         }
 
     response = requests.get(url, params={"query": f"{actor_names[0][0]} {actor_names[0][1]}"}, headers=headers, timeout=10)
-    print("Status:", response.content)
+    my_json = response.json()
+    print(my_json["results"][0]["known_for_department"])
