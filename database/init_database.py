@@ -3,6 +3,7 @@ import csv
 from . import sql_create_queries as sql_create
 from . import sql_import_queries as sql_import
 import config
+from classes.actor import Actor
 
 sql_create_statements : list[str] = [
    sql_create.create_actors_table,
@@ -33,10 +34,10 @@ def create_database() -> bool:
         print("Failed to open database:", e)
         return False
 
-#todo: work with classes
-def read_actors_from_csv() -> list[tuple[str, int]]:
+
+def read_actors_from_csv() -> list[Actor]:
     #read actors from csv
-    actors_list: list[tuple[str, int]] = []
+    actors_list: list[Actor] = []
 
     try:
         with open(config.CSV_PATH, "r") as actors_csv:
@@ -46,22 +47,25 @@ def read_actors_from_csv() -> list[tuple[str, int]]:
             next(reader, None)
 
             for row in reader:  
-                actors_list.append((row[0].strip(), int(row[1].strip())))
+                actors_list.append(Actor.from_csv_row(row))
 
             return actors_list
     except Exception as e:
         print("Failed to read actors from csv:", e)
         return []
 
-#todo: work with classes
-def import_actors_to_db(actors: list[tuple[str, int]]) -> bool:
+
+def import_actors_to_db(actors: list[Actor]) -> bool:
     #fill with 50 actors
     if not actors:
         return False
     try:
         with sqlite3.connect(config.DB_PATH) as conn:
             cursor = conn.cursor()
-            cursor.executemany(sql_import.insert_base_into_actors, actors)
+            cursor.executemany(
+                sql_import.insert_base_into_actors, 
+                Actor.to_db_base_insert_rows(actors)
+            )
             conn.commit()
         return True
     except Exception as e:

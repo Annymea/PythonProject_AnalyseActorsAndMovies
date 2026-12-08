@@ -1,9 +1,80 @@
+from __future__ import annotations
+from dataclasses import dataclass
+import sqlite3
+
 
 #todo: create dataclasses with mapper 
 #db to class
 #json to class
 #class to db
 #class to json
+
+
+@dataclass
 class Actor:
-    id: int
-    tmdb_id: int 
+    name: str
+    
+    internal_id: int | None = None
+    tmdb_id: int | None = None
+
+    image_url: str | None = None
+    biography: str | None = None
+    birthdate: str | None = None
+    internal_ranking: int | None = None
+    
+    @classmethod
+    def from_csv_row(cls, row: list[str]) -> Actor:
+        if len(row) != 2:
+            raise ValueError(f"Expected 2 columns, got {len(row)}: {row}")
+
+        name = row[0].strip()
+        if not name:
+            raise ValueError(f"Actor name is empty in row: {row}")
+
+        ranking = int(row[1].strip())
+        return cls(name=name, internal_ranking=ranking)
+
+
+    def to_db_base_insert_tuple(self) -> tuple[str, int | None]:
+        return (self.name, self.internal_ranking)
+    
+
+    @classmethod
+    def to_db_base_insert_rows(cls, actors: list[Actor]) -> list[tuple[str, int | None]]:
+        return [actor.to_db_base_insert_tuple() for actor in actors]
+
+    @classmethod
+    def from_db_actor_name_and_id(cls, row: tuple[str, int]) -> Actor:
+        if len(row) != 2:
+            raise ValueError(f"Expected 2 columns, got {len(row)}: {row}")
+
+        name = row[0].strip()
+        if not name:
+            raise ValueError(f"Actor name is empty in row: {row}")
+
+        id  = row[1]
+        return cls(name=name, internal_id=id)
+
+    @classmethod
+    def from_db_row(cls, row: sqlite3.Row) -> "Actor":
+        keys = set(row.keys()) #gives me the name of cols of last sql request
+
+        if "actor_id" not in keys or row["actor_id"] is None:
+            raise ValueError("Missing required actor_id in db row")
+
+        internal_id: int = int(row["actor_id"])
+
+        if "name" not in keys or not (row["name"] or "").strip():
+            raise ValueError("Actor name is missing or empty in db row")
+
+        name: str = row["name"].strip()
+
+        return cls(
+            name=name,
+            internal_id = internal_id,
+            tmdb_id = row["tmdb_actor_id"] if "tmdb_actor_id" in keys else None,
+            image_url = row["image_url"] if "image_url" in keys else None,
+            biography = row["biography"] if "biography" in keys else None,
+            birthdate = row["birthdate"] if "birthdate" in keys else None,
+            internal_ranking = row["ranking"] if "ranking" in keys else None,
+        )
