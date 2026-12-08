@@ -3,8 +3,7 @@ create_actors_table = """
         actor_id INTEGER PRIMARY KEY,
         tmdb_actor_id INTEGER UNIQUE,
         image_url TEXT,
-        first_name TEXT NOT NULL,
-        last_name TEXT,
+        name TEXT NOT NULL,
         biography TEXT,
         birthdate DATE, 
         ranking INTEGER 
@@ -47,6 +46,7 @@ create_genres_table = """
 create_movies_table = """
     CREATE TABLE IF NOT EXISTS movies(
         movie_id INTEGER PRIMARY KEY, 
+        tmdb_movie_id INTEGER UNIQUE,
         title TEXT NOT NULL,
         release_year INTEGER,
         rating DOUBLE

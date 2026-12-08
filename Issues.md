@@ -6,3 +6,4 @@ Here I want to write down all my problems i had while developing this app.
 - nicht jeder schauspieler hat vor und nachnamen. Zendaya zum Beispiel hat quasi keinen Nachnamen, der bekannt ist
 - wie gehe ich damit um, wenn ich per api mehrere ergebnisse habe? 
     - hier wahrscheinlich die person nehmen, die bekannter ist (aber das ist nur eine Annahme, da ich aber mit den erfolgreichsten arbeite, sollte der werd passen)
+- herausfinden, wie man vernünftig jetzt mit klassen arbeitet

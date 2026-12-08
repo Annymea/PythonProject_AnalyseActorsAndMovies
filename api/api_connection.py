@@ -15,6 +15,7 @@ def check_token(token: str | None) -> bool:
     return True
 
 
+#this is only test code to check how this works
 def test_request(token: str | None) -> None:
     if not check_token(token):
         return

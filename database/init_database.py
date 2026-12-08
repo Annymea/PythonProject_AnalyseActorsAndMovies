@@ -33,9 +33,10 @@ def create_database() -> bool:
         print("Failed to open database:", e)
         return False
 
-def read_actors_from_csv() -> list[tuple[str, str, int]]:
+#todo: work with classes
+def read_actors_from_csv() -> list[tuple[str, int]]:
     #read actors from csv
-    actors_list: list[tuple[str, str, int]] = []
+    actors_list: list[tuple[str, int]] = []
 
     try:
         with open(config.CSV_PATH, "r") as actors_csv:
@@ -45,14 +46,15 @@ def read_actors_from_csv() -> list[tuple[str, str, int]]:
             next(reader, None)
 
             for row in reader:  
-                actors_list.append((row[0].strip(), row[1].strip(), int(row[2].strip())))
+                actors_list.append((row[0].strip(), int(row[1].strip())))
 
             return actors_list
     except Exception as e:
         print("Failed to read actors from csv:", e)
         return []
 
-def import_actors_to_db(actors: list[tuple[str, str, int]]) -> bool:
+#todo: work with classes
+def import_actors_to_db(actors: list[tuple[str, int]]) -> bool:
     #fill with 50 actors
     if not actors:
         return False
