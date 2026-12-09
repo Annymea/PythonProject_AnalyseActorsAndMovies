@@ -19,6 +19,7 @@ class Actor:
     tmdb_id: int | None = None
 
     image_url: str | None = None
+    gender: int | None = None
     biography: str | None = None
     birthdate: str | None = None
     internal_ranking: int | None = None
@@ -59,7 +60,7 @@ class Actor:
         return cls(name=name, internal_id=id)
 
     @classmethod
-    def from_db_row(cls, row: sqlite3.Row) -> "Actor":
+    def from_db_row(cls, row: sqlite3.Row) -> Actor:
         keys = set(row.keys()) #gives me the name of cols of last sql request
 
         if "actor_id" not in keys or row["actor_id"] is None:
@@ -81,3 +82,14 @@ class Actor:
             birthdate = row["birthdate"] if "birthdate" in keys else None,
             internal_ranking = row["ranking"] if "ranking" in keys else None,
         )
+
+   
+    def add_profile_from_json(self, profile: dict) -> Actor:
+        self.tmdb_id = profile.get("id")
+        profile_path = profile.get("profile_path")
+        self.image_url = profile_path if profile_path else None
+        self.gender = profile.get("gender")
+        return self
+
+    def to_db_profile_update_tuple(self) -> tuple[int | None, str | None, int | None]:
+        return (self.tmdb_id, self.image_url, self.internal_id)

@@ -24,11 +24,18 @@ def main() -> None:
         return
 
     #info: this is just testcode to test the api calls
-    #get first data from api   
+    #info: 
+    #   for task 2 i want to first get all data which i can get from tmdb
+    #   for task 3 i want to refactor this to only call the api when needed and add data from time to time
+    
+    #init api   
     token: str | None = api_connection.init_api_connection()
 
+    #get actor_profiles and add them to db
     actors = database_functions.get_all_actors()
-    api_functions.get_actor_profiles(token, actors)
+    actors = api_functions.get_actor_profiles(token, actors)
+    database_functions.update_actors_with_profile(actors)
+    print(actors)
 
 if __name__ == "__main__":
     main()

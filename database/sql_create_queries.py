@@ -3,6 +3,7 @@ create_actors_table = """
         actor_id INTEGER PRIMARY KEY,
         tmdb_actor_id INTEGER UNIQUE,
         image_url TEXT,
+        gender INTEGER,
         name TEXT NOT NULL,
         biography TEXT,
         birthdate DATE, 
