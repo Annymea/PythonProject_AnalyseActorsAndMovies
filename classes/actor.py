@@ -88,8 +88,16 @@ class Actor:
         self.tmdb_id = profile.get("id")
         profile_path = profile.get("profile_path")
         self.image_url = profile_path if profile_path else None
+        return self
+
+    def add_profile_details_from_json(self, profile:dict) -> Actor:
+        self.biography = profile.get("biography")
+        self.birthdate = profile.get("birthday")
         self.gender = profile.get("gender")
         return self
 
     def to_db_profile_update_tuple(self) -> tuple[int | None, str | None, int | None]:
         return (self.tmdb_id, self.image_url, self.internal_id)
+
+    def to_db_details_update_tuple(self) -> tuple[str | None, str | None, int | None, int | None]:
+        return (self.biography, self.birthdate, self.gender, self.internal_id)

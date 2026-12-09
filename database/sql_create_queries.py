@@ -39,8 +39,8 @@ create_actor_movie_table =  """
 create_genres_table = """
     CREATE TABLE IF NOT EXISTS genres(
         genre_id INTEGER NOT NULL PRIMARY KEY,
-        title TEXT NOT NULL,
-        description TEXT
+        tmdb_id INTEGER UNIQUE,
+        title TEXT NOT NULL
     );
 """
 
@@ -49,7 +49,7 @@ create_movies_table = """
         movie_id INTEGER PRIMARY KEY, 
         tmdb_movie_id INTEGER UNIQUE,
         title TEXT NOT NULL,
-        release_year INTEGER,
+        release_date DATE,
         rating DOUBLE
     );
 """

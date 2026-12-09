@@ -1,4 +1,16 @@
-get_all_actor_names = """
-    SELECT actor_id, name
+get_all_actor = """
+    SELECT *
     FROM actors;
+"""
+
+get_genre_id_by_tmdb_id = """
+    SELECT genre_id
+    FROM genres
+    WHERE tmdb_id = ?;
+"""
+
+get_movie_id_by_tmdb_id = """
+    SELECT movie_id
+    FROM movies
+    WHERE tmdb_movie_id = ?;
 """

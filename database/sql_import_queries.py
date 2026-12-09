@@ -10,3 +10,32 @@ update_actor_profile = """
         image_url = ?
     WHERE actor_id = ?;
 """
+
+update_actor_details = """
+    UPDATE actors
+    SET biography = ?,
+        birthdate = ?,
+        gender = ?
+    WHERE actor_id = ?;
+"""
+
+insert_or_ignore_movie_returning = """
+    INSERT OR IGNORE INTO movies (tmdb_movie_id, title, release_date, rating)
+    VALUES (?, ?, ?, ?)
+    RETURNING movie_id;
+"""
+
+insert_or_ignore_actor_movie = """
+    INSERT OR IGNORE INTO actor_movie (actor_id, movie_id)
+    VALUES (?, ?);
+"""
+
+insert_or_ignore_genre = """
+    INSERT OR IGNORE INTO genres (tmdb_id, title)
+    VALUES (?, ?);
+"""
+
+insert_or_ignore_movie_genre = """
+    INSERT OR IGNORE INTO movie_genre (movie_id, genre_id)
+    VALUES (?, ?);
+"""
