@@ -1,6 +1,7 @@
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import sqlite3
+from classes.movie import Movie 
 
 
 #todo: create dataclasses with mapper 
@@ -21,6 +22,8 @@ class Actor:
     biography: str | None = None
     birthdate: str | None = None
     internal_ranking: int | None = None
+    movie_ids: list[int] = field(default_factory = list)
+    movie_details : list[Movie] = field(default_factory = list)
     
     @classmethod
     def from_csv_row(cls, row: list[str]) -> Actor:
