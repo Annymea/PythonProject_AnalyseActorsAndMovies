@@ -29,6 +29,13 @@ def _send_sparql_request(query: str, timeout: int = 15) -> list[dict[str, Any]]:
         print(f"Wikidata request failed: {e}")
         return []
 
+def _parse_wikidata_q_id(award_uri: str | None) -> str | None:
+    if not award_uri:
+        return None
+    q_code = award_uri.rstrip("/").split("/")[-1].strip()
+    return q_code if q_code.startswith("Q") and q_code[1:].isdigit() else None
+
+
 def get_actor_awards_from_wikidata(
     actor: Actor, sleep_seconds: float = 0.3
 ) -> list[dict[str, Any]]:
@@ -43,7 +50,7 @@ def get_actor_awards_from_wikidata(
         """
 
     query = f"""
-    SELECT DISTINCT ?awardLabel ?year ?workLabel WHERE {{
+    SELECT DISTINCT ?award ?awardLabel ?year ?workLabel WHERE {{
       ?person rdfs:label "{safe_name}"@en ;
               wdt:P106 wd:Q33999 .
       {birth_filter}
@@ -73,23 +80,29 @@ def get_actor_awards_from_wikidata(
         time.sleep(sleep_seconds)
 
     awards: list[dict[str, Any]] = []
-    seen: set[tuple[str, int | None]] = set()
+    seen: set[tuple[str | None, str, int | None]] = set()
 
     for row in bindings:
         award_name = (row.get("awardLabel", {}).get("value") or "").strip()
         if not award_name:
             continue
 
+        award_uri = row.get("award", {}).get("value")
+        q_id = _parse_wikidata_q_id(award_uri)
+        numeric_id = int(q_id[1:]) if q_id else None
+
         raw_year = row.get("year", {}).get("value")
         year_val = int(raw_year) if raw_year and str(raw_year).isdigit() else None
         work_title = (row.get("workLabel", {}).get("value") or "").strip() or None
 
-        key = (award_name, year_val)
+        key = (q_id, award_name, year_val)
         if key in seen:
             continue
         seen.add(key)
 
         awards.append({
+            "wikidata_q_id": q_id,
+            "wikidata_numeric_id": numeric_id,
             "award_name": award_name,
             "year": year_val,
             "work_title": work_title,

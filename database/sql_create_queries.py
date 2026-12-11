@@ -12,10 +12,11 @@ create_actors_table = """
     );
 """
 
+#dont save the wikidata_id here
+#the id refers to a specific price, but not the concret win of a price
 create_awards_table = """
     CREATE TABLE IF NOT EXISTS awards(
         award_id INTEGER PRIMARY KEY,
-        wikidata_id TEXT UNIQUE,
         actor_id INTEGER NOT NULL,
         movie_id INTEGER,
         award_name TEXT NOT NULL,

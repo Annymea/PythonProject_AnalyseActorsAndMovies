@@ -209,6 +209,7 @@ def import_actor_awards(actor_id: int, awards: list[dict]) -> bool:
                 if not award_name:
                     continue
 
+                wikidata_id = item.get("wikidata_numeric_id")
                 year = item.get("year")
                 work_title = (item.get("work_title") or "").strip()
 
@@ -222,12 +223,14 @@ def import_actor_awards(actor_id: int, awards: list[dict]) -> bool:
                         movie_id = int(movie_row[0])
 
                 cursor.execute(
-                    sql_import.insert_award_if_not_exists,
+                    sql_import.insert_award_with_wikidata,
                     (
+                        wikidata_id,
                         actor_id,
                         movie_id,
                         award_name,
                         year,
+                        wikidata_id,
                         actor_id,
                         award_name,
                         year,
