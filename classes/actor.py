@@ -81,6 +81,7 @@ class Actor:
             biography = row["biography"] if "biography" in keys else None,
             birthdate = row["birthdate"] if "birthdate" in keys else None,
             internal_ranking = row["ranking"] if "ranking" in keys else None,
+            gender = row["gender"] if "gender" in keys else None
         )
 
    
