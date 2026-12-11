@@ -2,6 +2,7 @@ create_actors_table = """
     CREATE TABLE IF NOT EXISTS actors (
         actor_id INTEGER PRIMARY KEY,
         tmdb_actor_id INTEGER UNIQUE,
+        wikidata_id TEXT UNIQUE,
         image_url TEXT,
         gender INTEGER,
         name TEXT NOT NULL,
