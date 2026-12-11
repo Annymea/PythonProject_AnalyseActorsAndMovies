@@ -96,3 +96,18 @@ get_yearly_average_rating_of_actor = """
   GROUP BY release_year
   ORDER BY release_year ASC;
   """
+
+get_awards_of_actor = """
+    SELECT
+        a.award_id,
+        a.award_name,
+        a.year,
+        m.title AS movie_title
+    FROM awards a
+    LEFT JOIN movies m ON a.movie_id = m.movie_id
+    WHERE a.actor_id = ?
+    ORDER BY
+        CASE WHEN a.year IS NULL THEN 1 ELSE 0 END,
+        a.year DESC,
+        a.award_name ASC;
+    """

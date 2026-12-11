@@ -11,7 +11,8 @@ def main() -> None:
 
     token = api_connection.init_api_connection()
     data_init.add_tmdb_data_to_actors(token)
-
+    data_init.add_wikidata_awards_to_actors()
+    
     cli_ui.run_app()
 
 

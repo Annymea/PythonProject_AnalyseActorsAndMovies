@@ -131,3 +131,28 @@ def get_actor_yearly_average_ratings(actor_id: int) -> list[tuple[str, float, in
     finally:
         if conn is not None:
             conn.close()
+
+
+
+def get_actor_awards(actor_id: int) -> list[tuple[str, int | None, str | None]]:
+    conn: sqlite3.Connection | None = None
+    try:
+        conn = sqlite3.connect(config.DB_PATH)
+        rows = conn.execute(
+            sql_analytic.get_awards_of_actor,
+            (actor_id,),
+        ).fetchall()
+
+        result: list[tuple[str, int | None, str | None]] = []
+        for row in rows:
+            award_name = str(row[1])
+            year = int(row[2]) if row[2] is not None else None
+            movie_title = str(row[3]) if row[3] is not None else None
+            result.append((award_name, year, movie_title))
+        return result
+    except Exception as e:
+        print(f"Failed to load awards for actor_id={actor_id}: {e}")
+        return []
+    finally:
+        if conn is not None:
+            conn.close()

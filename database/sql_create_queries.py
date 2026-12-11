@@ -15,6 +15,7 @@ create_actors_table = """
 create_awards_table = """
     CREATE TABLE IF NOT EXISTS awards(
         award_id INTEGER PRIMARY KEY,
+        wikidata_id TEXT UNIQUE,
         actor_id INTEGER NOT NULL,
         movie_id INTEGER,
         award_name TEXT NOT NULL,

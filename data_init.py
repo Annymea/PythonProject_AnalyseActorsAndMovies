@@ -1,7 +1,9 @@
 from database import init_database
-from database import database_functions
+from database import database_functions, database_analytic
 from api import api_functions
 from classes.actor import Actor
+from api import wikidata_api_connection
+
 
 def initial_data_import_from_csv() -> bool:
     if not init_database.create_database():
@@ -80,3 +82,27 @@ def add_tmdb_data_to_actors(token: str | None) -> list[Actor]:
             return []
 
     return database_functions.get_all_actors()
+
+def add_wikidata_awards_to_actors(limit: int | None = None) -> bool:
+    actors = database_functions.get_all_actors()
+    if not actors:
+        print("No actors in DB to fetch awards for.")
+        return False
+
+    target_actors = actors[:limit] if limit is not None else actors
+
+    for actor in target_actors:
+        if actor.internal_id is None:
+            continue
+
+        # Falls bereits Awards in der DB liegen, beim erneuten Start überspringen
+        existing_awards = database_analytic.get_actor_awards(actor.internal_id)
+        if existing_awards:
+            continue
+
+        awards = wikidata_api_connection.get_actor_awards_from_wikidata(actor)
+        if not database_functions.import_actor_awards(actor.internal_id, awards):
+            print(f"Failed to save awards for {actor.name}.")
+            return False
+
+    return True

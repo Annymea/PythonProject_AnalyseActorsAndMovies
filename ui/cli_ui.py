@@ -80,6 +80,16 @@ def _print_actor_profile(actor: Actor) -> None:
             year = _extract_year(movie.release_date)
             print(f"  - {movie.title} ({year})")
 
+    awards = database_analytic.get_actor_awards(actor.internal_id)
+    print(f"\nAwards ({len(awards)}):")
+    if not awards:
+        print("  No awards found for this actor.")
+    else:
+        for award_name, year, movie_title in awards:
+            year_str = str(year) if year is not None else "N/A"
+            movie_part = f" ({movie_title})" if movie_title else ""
+            print(f"  - {year_str}: {award_name}{movie_part}")
+
 
 def _format_top_movie_line(rank: int, item: TopMovieResult) -> str:
     movie: Movie = item.movie
