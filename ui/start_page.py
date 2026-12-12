@@ -19,7 +19,7 @@ def start_page_content() -> html.Div:
                 "Show the solution",
                 id="start_button",
                 color="primary",
-                n_clicks=0,
+                href="/actors"
             ),
         ],
     )

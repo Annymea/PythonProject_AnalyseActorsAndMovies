@@ -1,17 +1,14 @@
 from dash import dcc, html
 import dash_bootstrap_components as dbc
 import dash
-from dash import Input, Output, State, dcc, html
+from dash import Input, Output, dcc, html
 from . import start_page
 
+#navbar defined here, because this is used all over the app
 def _build_navbar() -> dbc.NavbarSimple:
     return dbc.NavbarSimple(
         brand="Actors and Actresses",
         brand_href="/",
-        children=[
-            dbc.NavItem(dbc.NavLink("Start", href="/")),
-            dbc.NavItem(dbc.NavLink("Actors", href="/actors")),
-        ],
     )
 
 #todo: noch ein Platzhalter, damit ich das Routing testen kann
@@ -40,17 +37,8 @@ def create_app() -> dash.Dash:
         ]
     )
 
-    @app.callback(
-        Output("url", "pathname"),
-        Input("start_button", "n_clicks"),
-        State("url", "pathname"),
-        prevent_initial_call=True,
-    )
-    def go_to_actors(n_clicks: int, current_path: str | None) -> str:
-        if n_clicks and current_path != "/actors":
-            return "/actors"
-        return current_path or "/"
-
+    #is called, when the route changes
+    #triggers renderin of next page
     @app.callback(
         Output("page-content", "children"),
         Input("url", "pathname"),
