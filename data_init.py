@@ -1,4 +1,4 @@
-from database import init_database
+from PythonProject_AnalyseActorsAndMovies.database import database_init_functions
 from database import database_functions, database_analytic
 from api import api_functions
 from classes.actor import Actor
@@ -6,7 +6,7 @@ from api import wikidata_api_connection
 
 
 def initial_data_import_from_csv() -> bool:
-    if not init_database.create_database():
+    if not database_init_functions.create_database():
         print("Could not create database.")
         return False
 
@@ -15,12 +15,12 @@ def initial_data_import_from_csv() -> bool:
         print(f"{len(existing_actors)} actors already in DB, skipping CSV import.")
         return True
 
-    actors_list = init_database.read_actors_from_csv()
+    actors_list = database_init_functions.read_actors_from_csv()
     if not actors_list:
         print("Could not read actors from CSV.")
         return False
 
-    if not init_database.import_actors_to_db(actors_list):
+    if not database_init_functions.import_actors_to_db(actors_list):
         print("Could not import CSV actors into DB.")
         return False
 
