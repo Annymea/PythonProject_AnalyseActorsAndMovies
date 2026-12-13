@@ -21,7 +21,7 @@ def actor_details_content(actor_id: int) -> html.Div:
                     ),
                     dbc.Col(
                         actor_details_col.actor_details_col(actor_id), 
-                        md=8, 
+                        md=9, 
                         className="h-100 overflow-auto"
                     )
                 ]

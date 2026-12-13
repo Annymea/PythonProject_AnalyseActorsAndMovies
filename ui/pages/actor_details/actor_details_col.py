@@ -99,11 +99,20 @@ def _build_actor_header(actor: Actor) -> dbc.Row:
 
 
 def _build_actor_biography(actor: Actor) -> html.Div:
+    if not actor.biography:
+        paragraphs = [html.P("No biography available.", className="text-muted")]
+    else:
+        paragraphs = [
+            html.P(p.strip(), className="mb-2")
+            for p in actor.biography.splitlines()
+            if p.strip()
+        ]
+
     return html.Div(
         className="mb-4",
         children=[
             html.H5("Biographie"),
-            html.P(actor.biography or "No biography available."),
+            *paragraphs,
         ],
     )
 
