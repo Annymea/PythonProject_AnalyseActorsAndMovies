@@ -8,6 +8,7 @@ from ui.pages.actor_details import actor_list_col
 def actor_details_content(actor_id: int) -> html.Div:
     #build content of page
     content = dbc.Container(
+        fluid=True,
         className="h-100 py-2",
         children=[
             dbc.Row(
@@ -15,7 +16,7 @@ def actor_details_content(actor_id: int) -> html.Div:
                 children = [
                     dbc.Col(
                         actor_list_col.actors_list_col(actor_id), 
-                        md=4, 
+                        md=3, 
                         className="h-100 overflow-auto"
                     ),
                     dbc.Col(
