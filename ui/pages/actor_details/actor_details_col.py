@@ -1,11 +1,9 @@
-import dash_bootstrap_components as dbc
-from dash import html
 from database import database_functions
 from classes.actor import Actor
+import dash_bootstrap_components as dbc
+from dash import html
 
-
-
-def actor_details_content(actor_id: int) -> html.Div:
+def actor_details_col(actor_id: int) -> html.Div:
     #get actor details
     if not actor_id or actor_id == 0:
         shown_component = dbc.Alert(
@@ -23,23 +21,17 @@ def actor_details_content(actor_id: int) -> html.Div:
 
         #show actor details
         else:
-            shown_component = _actor_details(actor)
+            shown_component = html.Div(
+                [
+                    html.H1(actor.name)
+                ]
+            )
 
-    #build content of page
     content = dbc.Container(
-        className="my-5",
-        children=[
-            shown_component
-        ]
-    )
-    
-    return content
-
-def _actor_details(actor: Actor) -> html.Div:
-    content = dbc.Container(
-        className = "p-0", 
+        className = "", 
         children = [
-            html.H1(actor.name)
+            shown_component
+            
         ]
     )
     return content

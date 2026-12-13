@@ -2,13 +2,15 @@ from dash import dcc, html
 import dash_bootstrap_components as dbc
 import dash
 from dash import Input, Output, dcc, html
-from ui.pages import start_page, actor_overview_page, actor_details_page
+from ui.pages.actor_details import actor_details_page
+from ui.pages import start_page, actor_overview_page
 
 #navbar defined here, because this is used all over the app
 def _build_navbar() -> dbc.NavbarSimple:
     return dbc.NavbarSimple(
         brand="Actors and Actresses",
         brand_href="/",
+        className="flex-shrink-0",
     )
 
 def create_app() -> dash.Dash:
@@ -18,10 +20,11 @@ def create_app() -> dash.Dash:
     )
 
     app.layout = html.Div(
-        [
+        className="vh-100 d-flex flex-column",
+        children = [
             dcc.Location(id="url", refresh=False),
             _build_navbar(),
-            dbc.Container(id="page-content"),
+            html.Div(id="page-content", className="flex-grow-1 overflow-auto"),
         ]
     )
 

@@ -1,0 +1,38 @@
+import dash_bootstrap_components as dbc
+from dash import html
+from ui.pages.actor_details import actor_details_col
+from ui.pages.actor_details import actor_list_col
+
+
+
+def actor_details_content(actor_id: int) -> html.Div:
+    #build content of page
+    content = dbc.Container(
+        className="h-100 py-2",
+        children=[
+            dbc.Row(
+                className="h-100",
+                children = [
+                    dbc.Col(
+                        actor_list_col.actors_list_col(actor_id), 
+                        md=4, 
+                        className="h-100 overflow-auto"
+                    ),
+                    dbc.Col(
+                        actor_details_col.actor_details_col(actor_id), 
+                        md=8, 
+                        className="h-100 overflow-auto"
+                    )
+                ]
+            )
+            
+        ]
+    )
+    
+    return content
+
+
+
+
+
+
