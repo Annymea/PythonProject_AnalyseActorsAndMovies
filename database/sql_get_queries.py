@@ -15,3 +15,8 @@ get_movie_id_by_tmdb_id = """
     WHERE tmdb_movie_id = ?;
 """
 
+get_actor_by_id = """
+    SELECT *
+    FROM actors
+    WHERE actor_id = ?;
+"""

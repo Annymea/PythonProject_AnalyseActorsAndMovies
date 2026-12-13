@@ -6,6 +6,30 @@ from classes.movie import Movie
 from classes.actor import Actor
 
 
+def get_actor_by_id(internal_actor_id: int) -> Actor | None:
+    conn: sqlite3.Connection | None = None
+        
+    try:
+        with sqlite3.connect(config.DB_PATH) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
+            result = cursor.execute(
+                sql_get.get_actor_by_id,
+                [internal_actor_id]
+            )
+            actor_row = result.fetchone()
+        return Actor.from_db_row(actor_row)
+    
+    except Exception as e:
+        print(f"Failed to load actor with id {internal_actor_id}: ", e)
+        return None
+    
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+
 def get_all_actors() -> list[Actor]:
     conn: sqlite3.Connection | None = None
     

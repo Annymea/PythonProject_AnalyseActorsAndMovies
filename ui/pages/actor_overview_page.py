@@ -1,13 +1,14 @@
 import dash_bootstrap_components as dbc
 from dash import html
 from database import database_functions
+from classes.actor import Actor
 
 #This page shows the overview over all actors and actresses. 
 #This is suppost to be the entrance to the app.
 
 def actor_overview_content() -> html.Div:
     #get actors
-    actors = database_functions.get_all_actors()
+    actors: list[Actor] = database_functions.get_all_actors()
 
     if not actors: 
          shown_component = dbc.Alert(
