@@ -19,6 +19,12 @@ update_actor_details = """
     WHERE actor_id = ?;
 """
 
+mark_actor_as_synced = """
+    UPDATE actors
+    SET is_synced = 1
+    WHERE actor_id = ?;
+"""
+
 insert_or_ignore_movie_returning = """
     INSERT OR IGNORE INTO movies (tmdb_movie_id, title, release_date, rating)
     VALUES (?, ?, ?, ?)
@@ -40,17 +46,14 @@ insert_or_ignore_movie_genre = """
     VALUES (?, ?);
 """
 
-insert_award_with_wikidata = """
-    INSERT INTO awards (wikidata_id, actor_id, movie_id, award_name, year)
-    SELECT ?, ?, ?, ?, ?
-    WHERE NOT EXISTS (
-        SELECT 1
-        FROM awards
-        WHERE (wikidata_id IS NOT NULL AND wikidata_id = ?)
-           OR (
-               actor_id = ?
-               AND award_name = ?
-               AND (year IS ? OR year = ?)
-           )
-    );
+insert_award_if_not_exists = """
+INSERT INTO awards (actor_id, movie_id, award_name, year)
+SELECT ?, ?, ?, ?
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM awards
+    WHERE actor_id = ?
+      AND award_name = ?
+      AND (year IS ? OR year = ?)
+);
 """

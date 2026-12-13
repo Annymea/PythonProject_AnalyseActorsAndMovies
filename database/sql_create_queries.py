@@ -3,6 +3,7 @@ create_actors_table = """
         actor_id INTEGER PRIMARY KEY,
         tmdb_actor_id INTEGER UNIQUE,
         wikidata_id TEXT UNIQUE,
+        is_synced INTEGER NOT NULL DEFAULT 0,
         image_url TEXT,
         gender INTEGER,
         name TEXT NOT NULL,

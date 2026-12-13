@@ -18,6 +18,8 @@ class Actor:
     internal_id: int | None = None
     tmdb_id: int | None = None
 
+    is_synced: bool = False
+
     image_url: str | None = None
     gender: int | None = None
     biography: str | None = None
@@ -73,6 +75,8 @@ class Actor:
 
         name: str = row["name"].strip()
 
+
+
         return cls(
             name=name,
             internal_id = internal_id,
@@ -81,7 +85,8 @@ class Actor:
             biography = row["biography"] if "biography" in keys else None,
             birthdate = row["birthdate"] if "birthdate" in keys else None,
             internal_ranking = row["ranking"] if "ranking" in keys else None,
-            gender = row["gender"] if "gender" in keys else None
+            gender = row["gender"] if "gender" in keys else None,
+            is_synced = bool(row["is_synced"]) if "is_synced" in keys and row["is_synced"] is not None else False,
         )
 
    

@@ -198,6 +198,20 @@ def link_movie_genres(movies: list[Movie]) -> bool:
         if conn is not None:
             conn.close()
 
+def mark_actor_as_synced(actor_id: int) -> bool:
+    conn: sqlite3.Connection | None = None
+    try:
+        conn = sqlite3.connect(config.DB_PATH)
+        with conn:
+            conn.execute(sql_import.mark_actor_as_synced, (actor_id,))
+        return True
+    except Exception as e:
+        print(f"Failed to mark actor_id={actor_id} as synced: {e}")
+        return False
+    finally:
+        if conn is not None:
+            conn.close()
+
 
 
 def import_genres(genres_by_tmdb_id: list[tuple[int, str]]) -> bool:
@@ -233,7 +247,6 @@ def import_actor_awards(actor_id: int, awards: list[dict]) -> bool:
                 if not award_name:
                     continue
 
-                wikidata_id = item.get("wikidata_numeric_id")
                 year = item.get("year")
                 work_title = (item.get("work_title") or "").strip()
 
@@ -247,14 +260,12 @@ def import_actor_awards(actor_id: int, awards: list[dict]) -> bool:
                         movie_id = int(movie_row[0])
 
                 cursor.execute(
-                    sql_import.insert_award_with_wikidata,
+                    sql_import.insert_award_if_not_exists,
                     (
-                        wikidata_id,
                         actor_id,
                         movie_id,
                         award_name,
                         year,
-                        wikidata_id,
                         actor_id,
                         award_name,
                         year,
