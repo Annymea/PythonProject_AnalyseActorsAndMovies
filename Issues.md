@@ -1,13 +1,19 @@
 Here I want to write down all my problems i had while developing this app. 
 
-- verwechslung von key und token bei tmdb -> erstmal keine erfolgreichen requests (401 unauthorized)
-- strukturierung mehrerer python files zu einem programm
-- die pfade richtig hinzubekommen, dass es nicht einfach irgendwohin gespeichert wird alles
-- nicht jeder schauspieler hat vor und nachnamen. Zendaya zum Beispiel hat quasi keinen Nachnamen, der bekannt ist
-- wie gehe ich damit um, wenn ich per api mehrere ergebnisse habe? 
-    - hier wahrscheinlich die person nehmen, die bekannter ist (aber das ist nur eine Annahme, da ich aber mit den erfolgreichsten arbeite, sollte der werd passen)
-- herausfinden, wie man vernünftig jetzt mit klassen arbeitet
-- die strukturierung der datenbanktabellen in den entgültigen klassen
-- wie entscheide ich am besten was ich am anfang mit den daten machen soll? 
-    - beim start wird ja immer die csv geladen. wie entscheide ich, ob ich da was importieren muss oder nicht?
-- der aufbau der dash app -> komplett neues framework 
+Mixing up TMDB API key and Bearer token (401 Unauthorized on initial requests)
+
+Structuring multiple Python files into a cohesive program
+
+Setting up file and database paths reliably so files are not saved in arbitrary working directories
+
+Handling actors without a first and last name (mononyms like Zendaya)
+
+Handling multiple search results from the API (selecting the most popular match based on working with top-ranked actors)
+
+Learning how to properly design and work with Python classes
+
+Mapping and structuring database tables into the final domain classes
+
+Deciding what data to load at startup vs. on demand (checking whether the CSV needs to be imported on startup)
+
+Building the Dash application (learning a completely new framework)

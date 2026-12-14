@@ -1,8 +1,9 @@
 from classes.actor import Actor
 from database import data_handler, database_analytic, database_functions
 import dash_bootstrap_components as dbc
-from dash import html
+from dash import html, dcc
 import config
+import plotly.graph_objects as go
 
 #TODO: Gedanke -> Wenn ich den Schauspieler aufrufe... kann ich dann nicht die wikidata sachen und die filme nicht in einem thread weiter laden lassen und den rest schon anschaun?
 
@@ -42,7 +43,7 @@ def actor_details_col(actor_id: int | None) -> dbc.Container:
                 [
                     _build_actor_header(actor),
                     _build_actor_biography(actor),
-                    _build_actor_accordions(actor_id),
+                    _build_actor_accordions(actor_id, actor.name),
                 ]
             )
         ]
@@ -128,7 +129,7 @@ def _build_actor_biography(actor: Actor) -> html.Div:
 
  
 #Build expandable sections for rankings, charts, awards, and filmography.
-def _build_actor_accordions(actor_id: int) -> dbc.Accordion:
+def _build_actor_accordions(actor_id: int, actor_name: str) -> dbc.Accordion:
    
     return dbc.Accordion(
         start_collapsed=True,
@@ -140,13 +141,11 @@ def _build_actor_accordions(actor_id: int) -> dbc.Accordion:
             ),
             dbc.AccordionItem(
                 title="Average Rating over All years",
-                # TODO: Replace placeholder with yearly average rating chart
-                children=html.P("Chart folgt hier...", className="text-muted mb-0"),
+                children=_build_yearly_rating_section(actor_id, actor_name)
             ),
             dbc.AccordionItem(
                 title="Genres",
-                # TODO: Replace placeholder with genre distribution chart
-                children=html.P("Genre-Chart folgt hier...", className="text-muted mb-0"),
+                children=_build_genres_section(actor_id, actor_name)
             ),
             dbc.AccordionItem(
                 title="Awards",
@@ -161,6 +160,35 @@ def _build_actor_accordions(actor_id: int) -> dbc.Accordion:
 
 
 #-------------------- accordion functions --------------------------------
+
+#Build the accordion section containing the yearly average rating chart.
+def _build_yearly_rating_section(actor_id: int, actor_name: str):
+    yearly_ratings = (
+        database_analytic.get_actor_yearly_average_ratings(actor_id)
+        if hasattr(database_analytic, "get_actor_yearly_average_ratings")
+        else []
+    )
+    if not yearly_ratings:
+        return html.P("No yearly rating data found.", className="text-muted mb-0")
+
+    fig = _build_yearly_rating_figure(yearly_ratings, actor_name)
+    return dcc.Graph(figure=fig, config={"displayModeBar": False})
+
+
+#Build the accordion section containing the genre distribution chart.
+def _build_genres_section(actor_id: int, actor_name: str):
+    genre_counts = (
+        database_analytic.get_actor_genre_counts(actor_id)
+        if hasattr(database_analytic, "get_actor_genre_counts")
+        else []
+    )
+    if not genre_counts:
+        return html.P("No genre data found.", className="text-muted mb-0")
+
+    fig = _build_genre_figure(genre_counts, actor_name)
+    return dcc.Graph(figure=fig, config={"displayModeBar": False})
+
+
 
 #Build a table of the actor's highest-rated movies including genres.
 def _build_top_movies_table(actor_id: int):
@@ -201,6 +229,95 @@ def _build_all_movies_table(actor_id: int):
     ]
     return _build_movies_table(headers, rows)
 
+
+#Build a bar chart showing the actor's average movie rating per release year.
+def _build_yearly_rating_figure(
+    yearly_ratings: list[tuple[str, float, int]], actor_name: str
+) -> go.Figure:
+    fig = go.Figure()
+    if not yearly_ratings:
+        fig.update_layout(
+            title=f"Average Rating per Year – {actor_name}",
+            xaxis_title="Year",
+            yaxis_title="Average Rating (0–10)",
+            annotations=[
+                {
+                    "text": "No yearly rating data available",
+                    "xref": "paper",
+                    "yref": "paper",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "showarrow": False,
+                }
+            ],
+        )
+        return fig
+
+    years = [item[0] for item in yearly_ratings]
+    avgs = [item[1] for item in yearly_ratings]
+    counts = [item[2] for item in yearly_ratings]
+
+    fig.add_trace(
+        go.Bar(
+            x=years,
+            y=avgs,
+            text=[f"{avg:.2f} ({cnt})" for avg, cnt in zip(avgs, counts)],
+            textposition="outside",
+            name="Avg Rating",
+        )
+    )
+    fig.update_layout(
+        title=f"Average Rating per Year – {actor_name}",
+        xaxis_title="Release Year",
+        yaxis_title="Average Rating (0–10)",
+        yaxis={"range": [0, 10.5]},
+        template="plotly_white",
+    )
+    return fig
+
+
+#Build a horizontal bar chart showing movie counts per genre for an actor.
+def _build_genre_figure(
+    genre_counts: list[tuple[str, int]], actor_name: str
+) -> go.Figure:
+    fig = go.Figure()
+    if not genre_counts:
+        fig.update_layout(
+            title=f"Movie Genres – {actor_name}",
+            annotations=[
+                {
+                    "text": "No genre data available",
+                    "xref": "paper",
+                    "yref": "paper",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "showarrow": False,
+                }
+            ],
+        )
+        return fig
+
+    genres = [item[0] for item in genre_counts]
+    counts = [item[1] for item in genre_counts]
+
+    fig.add_trace(
+        go.Bar(
+            x=counts,
+            y=genres,
+            orientation="h",
+            text=counts,
+            textposition="outside",
+            name="Movies",
+        )
+    )
+    fig.update_layout(
+        title=f"Genres per Actor – {actor_name}",
+        xaxis_title="Number of Movies",
+        yaxis_title="Genre",
+        yaxis={"autorange": "reversed"},
+        template="plotly_white",
+    )
+    return fig
 
 
 #Build a styled Bootstrap table from column headers and cell rows.
