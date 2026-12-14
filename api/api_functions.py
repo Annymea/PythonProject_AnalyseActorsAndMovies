@@ -1,21 +1,24 @@
+from typing import Any
 import requests
-from . import api_connection as api_conn
-import config
+
 from classes.actor import Actor
 from classes.movie import Movie
-from typing import Any
+import config
+from . import api_connection as api_conn
 
+
+#Fetch TMDB profile matches for a list of actors and attach IDs and portrait paths.
 def get_actor_profiles(token: str | None, actors: list[Actor]) -> list[Actor]:
     if not api_conn.check_token(token):
         return []
-    
+
     edited_actors: list[Actor] = []
 
     for actor in actors:
         response = send_request(
-            token = token,
-            endpoint = "/search/person",
-            params = {"query" : actor.name}
+            token=token,
+            endpoint="/search/person",
+            params={"query": actor.name},
         )
         if response is None:
             continue
@@ -25,40 +28,31 @@ def get_actor_profiles(token: str | None, actors: list[Actor]) -> list[Actor]:
 
         profile_json = response.json()
         results = profile_json.get("results") or []
-        total_results = profile_json.get("total_results")
-
-        if total_results is None:
-            total_results = len(results)
-        if total_results == 0 or not results:
+        if not results:
             print(f"{actor.name} was not found")
             continue
 
-        result_actor: dict
-        if total_results > 1:
-            most_popular = max(
-                results, 
-                key = lambda p: p.get("popularity") or 0.0
-            )
-            result_actor = most_popular
-        else:
-            result_actor = results[0]
-
-        edited_actor = actor.add_profile_from_json(result_actor)
-        edited_actors.append(edited_actor)
+        #Select the most popular match when multiple people share a name
+        best_match = max(results, key=lambda person: person.get("popularity") or 0.0)
+        edited_actors.append(actor.add_profile_from_json(best_match))
 
     return edited_actors
 
+
+#Fetch biographical details from TMDB for actors that already have a TMDB ID.
 def get_actor_details(token: str | None, actors: list[Actor]) -> list[Actor]:
     if not api_conn.check_token(token):
         return []
-    
+
     edited_actors: list[Actor] = []
+
     for actor in actors:
         if actor.tmdb_id is None:
             continue
+
         response = send_request(
-            token = token,
-            endpoint = f"/person/{actor.tmdb_id}",
+            token=token,
+            endpoint=f"/person/{actor.tmdb_id}",
         )
         if response is None:
             continue
@@ -72,15 +66,14 @@ def get_actor_details(token: str | None, actors: list[Actor]) -> list[Actor]:
     return edited_actors
 
 
+#Fetch all cast movie credits from TMDB for a single actor.
 def get_movies_of_actor(token: str | None, actor: Actor) -> list[Movie]:
-    if not api_conn.check_token(token):
+    if not api_conn.check_token(token) or actor.tmdb_id is None:
         return []
 
-    if actor.tmdb_id is None:
-        return []
     response = send_request(
-        token = token,
-        endpoint = f"/person/{actor.tmdb_id}/movie_credits",
+        token=token,
+        endpoint=f"/person/{actor.tmdb_id}/movie_credits",
     )
     if response is None:
         return []
@@ -88,20 +81,17 @@ def get_movies_of_actor(token: str | None, actor: Actor) -> list[Movie]:
         print(f"API error for {actor.name}: {response.status_code}")
         return []
 
-    movies_json = response.json()
-    acted_in = movies_json.get("cast") or []
-    if not acted_in:
-        return []
-
-    result: list[Movie] = []
+    acted_in = response.json().get("cast") or []
+    movies: list[Movie] = []
     for movie_data in acted_in:
         movie_obj = Movie.from_json(movie_data)
         if movie_obj is not None:
-            result.append(movie_obj)
+            movies.append(movie_obj)
 
-    return result
+    return movies
 
 
+#Fetch the global list of TMDB movie genres as (tmdb_id, name) tuples.
 def get_movie_genres(token: str | None) -> list[tuple[int, str]]:
     if not api_conn.check_token(token):
         return []
@@ -116,11 +106,7 @@ def get_movie_genres(token: str | None) -> list[tuple[int, str]]:
         print(f"API error while fetching genres: {response.status_code}")
         return []
 
-    genres_json = response.json()
-    genres_data = genres_json.get("genres") or []
-    if not genres_data:
-        return []
-
+    genres_data = response.json().get("genres") or []
     genres_by_tmdb_id: list[tuple[int, str]] = []
     for genre_data in genres_data:
         genre_id = genre_data.get("id")
@@ -130,18 +116,19 @@ def get_movie_genres(token: str | None) -> list[tuple[int, str]]:
 
     return genres_by_tmdb_id
 
-    
+
+#Send an authenticated GET request to a TMDB API endpoint.
 def send_request(
     token: str | None,
     endpoint: str,
     params: dict[str, Any] | None = None,
-    timeout: int = 10,
+    timeout: int = config.REQUEST_TIMEOUT_SECONDS,
 ) -> requests.Response | None:
     if not api_conn.check_token(token):
         return None
 
-    url: str = f"{config.TMDB_BASE_URL}{endpoint}"
-    headers: dict[str, str] = {
+    url = f"{config.TMDB_BASE_URL}{endpoint}"
+    headers = {
         "accept": "application/json",
         "Authorization": f"Bearer {token}",
     }
@@ -156,6 +143,3 @@ def send_request(
     except requests.RequestException as e:
         print(f"Request failed for {endpoint}: {e}")
         return None
-
-
-

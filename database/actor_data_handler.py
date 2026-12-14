@@ -1,27 +1,20 @@
 from api import api_connection, api_functions, wikidata_api_connection
-from database import database_analytic, database_functions
 from classes.actor import Actor
+from database import database_functions
 
 
+#Load missing actor profile, details, movies, and awards on demand into SQLite.
 def ensure_actor_loaded(actor_id: int) -> None:
-    #check if actor is already loaded
     actor = database_functions.get_actor_by_id(actor_id)
     if actor is None or actor.is_synced:
         return
 
-    #load data, when not loaded
     token = api_connection.init_api_connection()
     if not token:
         print("No TMDB token available, skipping sync.")
         return
 
-    #like discribed in Task 2 report
-    #1. profile data
-    #2. profile details
-    #3. movies of actor
-    #4. awards
-
-    #--> profile data
+    #1. Profile data
     actors = api_functions.get_actor_profiles(token, [actor])
     if not actors:
         print(f"No TMDB profile found for {actor.name}.")
@@ -29,7 +22,7 @@ def ensure_actor_loaded(actor_id: int) -> None:
     if not database_functions.update_actors_with_profile(actors):
         return
 
-    #--> profile details
+    #2. Profile details
     actors = api_functions.get_actor_details(token, actors)
     if not actors:
         print(f"No TMDB details found for {actor.name}.")
@@ -37,29 +30,29 @@ def ensure_actor_loaded(actor_id: int) -> None:
     if not database_functions.update_actors_with_details(actors):
         return
 
-    #--> load movies and connect them to the actor
+    #3. Movies and genre links
     if not _sync_single_actor(token, actors[0]):
         return
 
-    #reload actor for further loading -> get the actual state in the db
+    #Reload actor so updated fields (such as birthdate) are available for Wikidata
     actor = database_functions.get_actor_by_id(actor_id)
     if actor is None:
         return
 
-    #--> get the awards from wikidata
+    #4. Awards from Wikidata
     awards = wikidata_api_connection.get_actor_awards_from_wikidata(actor)
     if not database_functions.import_actor_awards(actor_id, awards):
         return
 
-    ##--> mark actor as synced, so it is not loaded again
+    #Mark actor synced only after all steps succeed
     database_functions.mark_actor_as_synced(actor_id)
 
 
-#--> load movies and connect them to the actor
+#Fetch movies for a single actor and persist movie, join, and genre links.
 def _sync_single_actor(token: str, actor: Actor) -> bool:
     label = f"{actor.name} (id={actor.internal_id}, tmdb_id={actor.tmdb_id})"
     if actor.tmdb_id is None:
-        print(f"[WARN] Skipping movies for {label}: missing tmdb_id.")
+        print(f"Skipping movies for {label}: missing tmdb_id.")
         return True
 
     movies = api_functions.get_movies_of_actor(token, actor)

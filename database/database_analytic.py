@@ -1,21 +1,33 @@
+from dataclasses import dataclass, field
 import sqlite3
+
+from classes.movie import Movie
 import config
 from .sql_queries import sql_analytics_queries as sql_analytic
-from classes.movie import Movie
-from dataclasses import dataclass, field
+
 
 @dataclass
 class TopMovieResult:
     movie: Movie
     genres: list[str] = field(default_factory=list)
 
+
+#Open a SQLite connection to the configured database path.
+def _connect_db(as_row: bool = False) -> sqlite3.Connection:
+    conn = sqlite3.connect(config.DB_PATH)
+    if as_row:
+        conn.row_factory = sqlite3.Row
+    return conn
+
+
+#Calculate the overall average rating for an actor rounded to two decimals.
 def get_actor_average_rating(actor_id: int) -> float | None:
     conn: sqlite3.Connection | None = None
     try:
-        conn = sqlite3.connect(config.DB_PATH)
+        conn = _connect_db()
         row = conn.execute(
-            sql_analytic.get_average_rating_of_actor, 
-            (actor_id,)
+            sql_analytic.get_average_rating_of_actor,
+            (actor_id,),
         ).fetchone()
         if row is None or row[0] is None:
             return None
@@ -28,11 +40,11 @@ def get_actor_average_rating(actor_id: int) -> float | None:
             conn.close()
 
 
+#Fetch the top-rated movies for an actor including associated genre names.
 def get_actor_top_movies(actor_id: int, limit: int = 5) -> list[TopMovieResult]:
     conn: sqlite3.Connection | None = None
     try:
-        conn = sqlite3.connect(config.DB_PATH)
-        conn.row_factory = sqlite3.Row
+        conn = _connect_db(as_row=True)
         rows = conn.execute(
             sql_analytic.get_top_movies_of_actor,
             (actor_id, limit),
@@ -40,14 +52,14 @@ def get_actor_top_movies(actor_id: int, limit: int = 5) -> list[TopMovieResult]:
 
         top_movies: list[TopMovieResult] = []
         for row in rows:
-            tmdb_id: int = int(row["tmdb_movie_id"])
-            movie: Movie = Movie(
-                tmdb_id=tmdb_id,
+            movie = Movie(
+                tmdb_id=int(row["tmdb_movie_id"]),
                 title=row["title"],
                 id=int(row["movie_id"]) if row["movie_id"] is not None else None,
                 release_date=row["release_date"],
                 rating=float(row["rating"]) if row["rating"] is not None else None,
             )
+            #Split aggregated genre titles from GROUP_CONCAT into clean names
             raw_genres = row["genres"] if "genres" in row.keys() and row["genres"] else ""
             genre_names = [g.strip() for g in str(raw_genres).split(",") if g.strip()]
             top_movies.append(TopMovieResult(movie=movie, genres=genre_names))
@@ -61,28 +73,26 @@ def get_actor_top_movies(actor_id: int, limit: int = 5) -> list[TopMovieResult]:
             conn.close()
 
 
+#Fetch all movies linked to an actor as Movie objects.
 def get_actor_all_movies(actor_id: int) -> list[Movie]:
     conn: sqlite3.Connection | None = None
     try:
-        conn = sqlite3.connect(config.DB_PATH)
-        conn.row_factory = sqlite3.Row
+        conn = _connect_db(as_row=True)
         rows = conn.execute(
             sql_analytic.get_all_movies_of_actor,
             (actor_id,),
         ).fetchall()
 
-        movies: list[Movie] = []
-        for row in rows:
-            movies.append(
-                Movie(
-                    tmdb_id=int(row["tmdb_movie_id"]),
-                    title=row["title"],
-                    id=int(row["movie_id"]) if row["movie_id"] is not None else None,
-                    release_date=row["release_date"],
-                    rating=float(row["rating"]) if row["rating"] is not None else None,
-                )
+        return [
+            Movie(
+                tmdb_id=int(row["tmdb_movie_id"]),
+                title=row["title"],
+                id=int(row["movie_id"]) if row["movie_id"] is not None else None,
+                release_date=row["release_date"],
+                rating=float(row["rating"]) if row["rating"] is not None else None,
             )
-        return movies
+            for row in rows
+        ]
     except Exception as e:
         print(f"Failed to load all movies for actor_id={actor_id}: {e}")
         return []
@@ -91,10 +101,11 @@ def get_actor_all_movies(actor_id: int) -> list[Movie]:
             conn.close()
 
 
+#Fetch movie counts per genre for a given actor.
 def get_actor_genre_counts(actor_id: int) -> list[tuple[str, int]]:
     conn: sqlite3.Connection | None = None
     try:
-        conn = sqlite3.connect(config.DB_PATH)
+        conn = _connect_db()
         rows = conn.execute(
             sql_analytic.get_genre_counts_of_actor,
             (actor_id,),
@@ -108,10 +119,11 @@ def get_actor_genre_counts(actor_id: int) -> list[tuple[str, int]]:
             conn.close()
 
 
+#Fetch yearly average ratings and movie counts for an actor.
 def get_actor_yearly_average_ratings(actor_id: int) -> list[tuple[str, float, int]]:
     conn: sqlite3.Connection | None = None
     try:
-        conn = sqlite3.connect(config.DB_PATH)
+        conn = _connect_db()
         rows = conn.execute(
             sql_analytic.get_yearly_average_rating_of_actor,
             (actor_id,),
@@ -133,11 +145,11 @@ def get_actor_yearly_average_ratings(actor_id: int) -> list[tuple[str, float, in
             conn.close()
 
 
-
+#Fetch awards for an actor as (award_name, year, movie_title) tuples.
 def get_actor_awards(actor_id: int) -> list[tuple[str, int | None, str | None]]:
     conn: sqlite3.Connection | None = None
     try:
-        conn = sqlite3.connect(config.DB_PATH)
+        conn = _connect_db()
         rows = conn.execute(
             sql_analytic.get_awards_of_actor,
             (actor_id,),

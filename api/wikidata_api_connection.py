@@ -1,20 +1,22 @@
-from typing import Any
 import time
+from typing import Any
 import requests
+
 from classes.actor import Actor
-
-WIKIDATA_SPARQL_URL = "https://query.wikidata.org/sparql"
-USER_AGENT = "HollywoodActorsApp/1.0 (OTH Regensburg student project)"
+import config
 
 
-def _send_sparql_request(query: str, timeout: int = 15) -> list[dict[str, Any]]:
+#Send a SPARQL query to Wikidata and return the raw result bindings.
+def _send_sparql_request(
+    query: str, timeout: int = config.REQUEST_TIMEOUT_SECONDS
+) -> list[dict[str, Any]]:
     headers = {
         "Accept": "application/sparql-results+json",
-        "User-Agent": USER_AGENT,
+        "User-Agent": config.WIKIDATA_USER_AGENT,
     }
     try:
         response = requests.get(
-            WIKIDATA_SPARQL_URL,
+            config.WIKIDATA_SPARQL_URL,
             params={"query": query, "format": "json"},
             headers=headers,
             timeout=timeout,
@@ -29,6 +31,8 @@ def _send_sparql_request(query: str, timeout: int = 15) -> list[dict[str, Any]]:
         print(f"Wikidata request failed: {e}")
         return []
 
+
+#Extract a Wikidata Q-ID (e.g. 'Q103664') from an entity URI, or return None.
 def _parse_wikidata_q_id(award_uri: str | None) -> str | None:
     if not award_uri:
         return None
@@ -36,9 +40,8 @@ def _parse_wikidata_q_id(award_uri: str | None) -> str | None:
     return q_code if q_code.startswith("Q") and q_code[1:].isdigit() else None
 
 
-def get_actor_awards_from_wikidata(
-    actor: Actor, sleep_seconds: float = 0.3
-) -> list[dict[str, Any]]:
+#Build the SPARQL query to fetch awards, years, and related works for an actor.
+def _build_awards_query(actor: Actor) -> str:
     safe_name = actor.name.replace('"', '\\"')
 
     birth_filter = ""
@@ -49,7 +52,7 @@ def get_actor_awards_from_wikidata(
         FILTER(!BOUND(?birthYear) || ABS(?birthYear - {birth_year}) <= 2)
         """
 
-    query = f"""
+    return f"""
     SELECT DISTINCT ?award ?awardLabel ?year ?workLabel WHERE {{
       ?person rdfs:label "{safe_name}"@en ;
               wdt:P106 wd:Q33999 .
@@ -75,6 +78,12 @@ def get_actor_awards_from_wikidata(
     ORDER BY DESC(?year) ?awardLabel
     """
 
+
+#Fetch and deduplicate awards for a given actor from Wikidata.
+def get_actor_awards_from_wikidata(
+    actor: Actor, sleep_seconds: float = 0.3
+) -> list[dict[str, Any]]:
+    query = _build_awards_query(actor)
     bindings = _send_sparql_request(query)
     if sleep_seconds > 0:
         time.sleep(sleep_seconds)
@@ -100,12 +109,14 @@ def get_actor_awards_from_wikidata(
             continue
         seen.add(key)
 
-        awards.append({
-            "wikidata_q_id": q_id,
-            "wikidata_numeric_id": numeric_id,
-            "award_name": award_name,
-            "year": year_val,
-            "work_title": work_title,
-        })
+        awards.append(
+            {
+                "wikidata_q_id": q_id,
+                "wikidata_numeric_id": numeric_id,
+                "award_name": award_name,
+                "year": year_val,
+                "work_title": work_title,
+            }
+        )
 
     return awards

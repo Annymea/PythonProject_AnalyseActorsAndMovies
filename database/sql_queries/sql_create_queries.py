@@ -8,15 +8,15 @@ create_actors_table = """
         gender INTEGER,
         name TEXT NOT NULL,
         biography TEXT,
-        birthdate DATE, 
-        ranking INTEGER 
+        birthdate DATE,
+        ranking INTEGER
     );
 """
 
-#dont save the wikidata_id here
-#the id refers to a specific price, but not the concret win of a price
+#wikidata_id is intentionally omitted here because it 
+#identifies an award item rather than a specific win
 create_awards_table = """
-    CREATE TABLE IF NOT EXISTS awards(
+    CREATE TABLE IF NOT EXISTS awards (
         award_id INTEGER PRIMARY KEY,
         actor_id INTEGER NOT NULL,
         movie_id INTEGER,
@@ -26,12 +26,13 @@ create_awards_table = """
             REFERENCES actors (actor_id),
         FOREIGN KEY (movie_id)
             REFERENCES movies (movie_id)
-    );"""
+    );
+"""
 
-create_actor_movie_table =  """
-    CREATE TABLE IF NOT EXISTS actor_movie(
+create_actor_movie_table = """
+    CREATE TABLE IF NOT EXISTS actor_movie (
         actor_id INTEGER NOT NULL,
-        movie_id INTEGER NOT NULL, 
+        movie_id INTEGER NOT NULL,
         PRIMARY KEY (actor_id, movie_id),
         FOREIGN KEY (actor_id)
             REFERENCES actors (actor_id),
@@ -41,7 +42,7 @@ create_actor_movie_table =  """
 """
 
 create_genres_table = """
-    CREATE TABLE IF NOT EXISTS genres(
+    CREATE TABLE IF NOT EXISTS genres (
         genre_id INTEGER NOT NULL PRIMARY KEY,
         tmdb_id INTEGER UNIQUE,
         title TEXT NOT NULL
@@ -49,8 +50,8 @@ create_genres_table = """
 """
 
 create_movies_table = """
-    CREATE TABLE IF NOT EXISTS movies(
-        movie_id INTEGER PRIMARY KEY, 
+    CREATE TABLE IF NOT EXISTS movies (
+        movie_id INTEGER PRIMARY KEY,
         tmdb_movie_id INTEGER UNIQUE,
         title TEXT NOT NULL,
         release_date DATE,
@@ -58,8 +59,8 @@ create_movies_table = """
     );
 """
 
-create_movie_genre_table ="""
-    CREATE TABLE IF NOT EXISTS movie_genre(
+create_movie_genre_table = """
+    CREATE TABLE IF NOT EXISTS movie_genre (
         movie_id INTEGER NOT NULL,
         genre_id INTEGER NOT NULL,
         PRIMARY KEY (genre_id, movie_id),
