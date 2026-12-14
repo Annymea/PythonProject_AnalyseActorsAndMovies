@@ -1,5 +1,6 @@
+from database import actor_data_handler
 from classes.actor import Actor
-from database import data_handler, database_analytic, database_functions
+from database import database_analytic, database_functions
 import dash_bootstrap_components as dbc
 from dash import html, dcc
 import config
@@ -27,7 +28,7 @@ def actor_details_col(actor_id: int | None) -> dbc.Container:
         )
 
     # Trigger lazy loading so first-time selections fetch missing API/award data
-    data_handler.ensure_actor_loaded(actor_id)
+    actor_data_handler.ensure_actor_loaded(actor_id)
     actor = database_functions.get_actor_by_id(actor_id)
 
     if actor is None:

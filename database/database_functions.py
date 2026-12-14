@@ -1,9 +1,32 @@
 import sqlite3
 import config
-from . import sql_get_queries as sql_get
-from . import sql_import_queries as sql_import
+from .sql_queries import sql_get_queries as sql_get
+from .sql_queries import sql_import_queries as sql_import
 from classes.movie import Movie
 from classes.actor import Actor
+
+
+#Import movie genres into the database using INSERT OR IGNORE so repeated runs stay idempotent.
+def import_genres(genres: list[tuple[int, str]]) -> bool:
+    if not genres:
+        return True
+
+    conn: sqlite3.Connection | None = None
+    try:
+        conn = sqlite3.connect(config.DB_PATH)
+        with conn:
+            cursor = conn.cursor()
+            cursor.executemany(
+                sql_import.insert_or_ignore_genre,
+                genres,
+            )
+        return True
+    except Exception as e:
+        print(f"Failed to import genres: {e}")
+        return False
+    finally:
+        if conn is not None:
+            conn.close()
 
 
 def get_actor_by_id(internal_actor_id: int) -> Actor | None:

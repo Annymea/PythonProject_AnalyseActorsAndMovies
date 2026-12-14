@@ -1,6 +1,6 @@
 import sqlite3
 import config
-from . import sql_analytics_queries as sql_analytic
+from .sql_queries import sql_analytics_queries as sql_analytic
 from classes.movie import Movie
 from dataclasses import dataclass, field
 
