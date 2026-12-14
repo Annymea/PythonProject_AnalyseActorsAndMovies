@@ -4,7 +4,8 @@ from ui.pages.actor_details import actor_details_col
 from ui.pages.actor_details import actor_list_col
 
 
-
+#Build the two-column master-detail layout for a selected actor,
+#placing the scrollable actor list on the left and actor details on the right.
 def actor_details_content(actor_id: int) -> html.Div:
     #build content of page
     content = dbc.Container(

@@ -47,13 +47,13 @@ insert_or_ignore_movie_genre = """
 """
 
 insert_award_if_not_exists = """
-INSERT INTO awards (actor_id, movie_id, award_name, year)
-SELECT ?, ?, ?, ?
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM awards
-    WHERE actor_id = ?
-      AND award_name = ?
-      AND (year IS ? OR year = ?)
-);
+    INSERT INTO awards (actor_id, movie_id, award_name, year)
+    SELECT ?, ?, ?, ?
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM awards
+        WHERE actor_id = ?
+        AND award_name = ?
+        AND (year IS ? OR year = ?)
+    );
 """

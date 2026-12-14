@@ -2,12 +2,11 @@ import dash_bootstrap_components as dbc
 from dash import html
 from database import database_functions
 from classes.actor import Actor
+import config
 
-#This page shows the overview over all actors and actresses. 
-#This is suppost to be the entrance to the app.
-
+#Render the overview page listing all actors and actresses.
 def actor_overview_content() -> html.Div:
-    #get actors
+    #Load actors from DB
     actors: list[Actor] = database_functions.get_all_actors()
 
     if not actors: 
@@ -15,7 +14,7 @@ def actor_overview_content() -> html.Div:
               "No actors found",
               color = "warning"
          )
-    #build actor list
+    #Build clickable actor links
     else:
         items = []
         for actor in actors:
@@ -23,7 +22,7 @@ def actor_overview_content() -> html.Div:
                 dbc.ListGroupItem(
                     f"{actor.name}",
                     id = f"list_item_{str(actor.internal_id)}", 
-                    href = f"/actor_details/{actor.internal_id}",
+                    href = f"{config.ROUTE_ACTOR_DETAILS_PREFIX}{actor.internal_id}",
                     action = True
                 )
             )
@@ -32,7 +31,7 @@ def actor_overview_content() -> html.Div:
             numbered = True
         )
     
-    #show actors 
+    #Show actors 
     content = dbc.Container(
         className="my-5",
         children=[
