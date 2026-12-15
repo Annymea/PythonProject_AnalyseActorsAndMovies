@@ -1,7 +1,8 @@
-from classes.actor import Actor
 import sqlite3
+
 import config
 from database.sql_queries import lookup_queries, import_queries
+from classes.actor import Actor
 
 
 #Fileheader

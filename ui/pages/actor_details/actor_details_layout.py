@@ -1,7 +1,7 @@
 import dash_bootstrap_components as dbc
 from dash import html
-from ui.pages.actor_details import actor_details_col
-from ui.pages.actor_details import actor_list_col
+
+from ui.pages.actor_details import actor_details_col, actor_list_col
 
 #Fileheader
 #Build the two-column master-detail layout with the actor list on the left and details on the right.

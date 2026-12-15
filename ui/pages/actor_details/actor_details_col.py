@@ -1,10 +1,12 @@
-from database import actor_analytics, actor_sync
-from database.db_functions import actor_db
-import ui.pages.actor_details.actor_charts as charts
-import ui.pages.actor_details.actor_header as header
 import dash_bootstrap_components as dbc
 from dash import html, dcc
+
 import config
+from database import actor_analytics, actor_sync
+from database.db_functions import actor_db
+from ui.pages.actor_details import actor_charts, actor_header
+
+
 
 
 #Fileheader
@@ -40,8 +42,8 @@ def actor_details_col(actor_id: int | None) -> dbc.Container:
         children=[
             html.Div(
                 [
-                    header.build_actor_header(actor),
-                    header.build_actor_biography(actor),
+                    actor_header.build_actor_header(actor),
+                    actor_header.build_actor_biography(actor),
                     _build_actor_accordions(actor_id, actor.name),
                 ]
             )
@@ -96,7 +98,7 @@ def _build_yearly_rating_section(actor_id: int, actor_name: str):
     if not yearly_ratings:
         return html.P("No yearly rating data found.", className="text-muted mb-0")
 
-    fig = charts.build_yearly_rating_figure(yearly_ratings, actor_name)
+    fig = actor_charts.build_yearly_rating_figure(yearly_ratings, actor_name)
     return dcc.Graph(figure=fig, config={"displayModeBar": False})
 
 
@@ -110,7 +112,7 @@ def _build_genres_section(actor_id: int, actor_name: str):
     if not genre_counts:
         return html.P("No genre data found.", className="text-muted mb-0")
 
-    fig = charts.build_genre_figure(genre_counts, actor_name)
+    fig = actor_charts.build_genre_figure(genre_counts, actor_name)
     return dcc.Graph(figure=fig, config={"displayModeBar": False})
 
 

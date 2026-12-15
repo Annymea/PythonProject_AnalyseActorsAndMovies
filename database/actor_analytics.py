@@ -1,9 +1,9 @@
-from dataclasses import dataclass, field
 import sqlite3
+from dataclasses import dataclass, field
 
-from classes.movie import Movie
 import config
-from .sql_queries import analytics_queries as sql_analytic
+from classes.movie import Movie
+from database.sql_queries import analytics_queries
 
 #Fileheader
 #Query SQLite to compute actor rating averages, top movies, filmographies, genre counts, and awards.
@@ -30,7 +30,7 @@ def get_actor_average_rating(actor_id: int) -> float | None:
     try:
         conn = _connect_db()
         row = conn.execute(
-            sql_analytic.get_average_rating_of_actor,
+            analytics_queries.get_average_rating_of_actor,
             (actor_id,),
         ).fetchone()
         if row is None or row[0] is None:
@@ -50,7 +50,7 @@ def get_actor_top_movies(actor_id: int, limit: int = 5) -> list[TopMovieResult]:
     try:
         conn = _connect_db(as_row=True)
         rows = conn.execute(
-            sql_analytic.get_top_movies_of_actor,
+            analytics_queries.get_top_movies_of_actor,
             (actor_id, limit),
         ).fetchall()
 
@@ -83,7 +83,7 @@ def get_actor_all_movies(actor_id: int) -> list[Movie]:
     try:
         conn = _connect_db(as_row=True)
         rows = conn.execute(
-            sql_analytic.get_all_movies_of_actor,
+            analytics_queries.get_all_movies_of_actor,
             (actor_id,),
         ).fetchall()
 
@@ -111,7 +111,7 @@ def get_actor_genre_counts(actor_id: int) -> list[tuple[str, int]]:
     try:
         conn = _connect_db()
         rows = conn.execute(
-            sql_analytic.get_genre_counts_of_actor,
+            analytics_queries.get_genre_counts_of_actor,
             (actor_id,),
         ).fetchall()
         return [(str(row[0]), int(row[1])) for row in rows if row[0]]
@@ -129,7 +129,7 @@ def get_actor_yearly_average_ratings(actor_id: int) -> list[tuple[str, float, in
     try:
         conn = _connect_db()
         rows = conn.execute(
-            sql_analytic.get_yearly_average_rating_of_actor,
+            analytics_queries.get_yearly_average_rating_of_actor,
             (actor_id,),
         ).fetchall()
 
@@ -155,7 +155,7 @@ def get_actor_awards(actor_id: int) -> list[tuple[str, int | None, str | None]]:
     try:
         conn = _connect_db()
         rows = conn.execute(
-            sql_analytic.get_awards_of_actor,
+            analytics_queries.get_awards_of_actor,
             (actor_id,),
         ).fetchall()
 

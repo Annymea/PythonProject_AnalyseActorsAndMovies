@@ -1,12 +1,10 @@
 import csv
 import sqlite3
 
-from api import tmdb_connection
-from api import tmdb_functions
-from classes.actor import Actor
 import config
-from database.sql_queries import schema_queries as sql_create
-from database.sql_queries import import_queries as sql_import
+from api import tmdb_connection, tmdb_functions
+from classes.actor import Actor
+from database.sql_queries import schema_queries, import_queries
 from database.db_functions import actor_db, movies_db
 
 
@@ -17,12 +15,12 @@ from database.db_functions import actor_db, movies_db
 
 #Tables required by the application schema
 SQL_CREATE_STATEMENTS: list[str] = [
-    sql_create.create_actors_table,
-    sql_create.create_movies_table,
-    sql_create.create_awards_table,
-    sql_create.create_genres_table,
-    sql_create.create_movie_genre_table,
-    sql_create.create_actor_movie_table,
+    schema_queries.create_actors_table,
+    schema_queries.create_movies_table,
+    schema_queries.create_awards_table,
+    schema_queries.create_genres_table,
+    schema_queries.create_movie_genre_table,
+    schema_queries.create_actor_movie_table,
 ]
 
 
@@ -97,7 +95,7 @@ def import_actors_to_db(actors: list[Actor]) -> bool:
         with conn:
             cursor = conn.cursor()
             cursor.executemany(
-                sql_import.insert_base_into_actors,
+                import_queries.insert_base_into_actors,
                 Actor.to_db_base_insert_rows(actors),
             )
         return True

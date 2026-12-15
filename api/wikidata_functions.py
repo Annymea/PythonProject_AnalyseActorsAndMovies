@@ -1,6 +1,6 @@
 import time
-from typing import Any
 import requests
+from typing import Any
 
 from classes.actor import Actor
 from . import api_config

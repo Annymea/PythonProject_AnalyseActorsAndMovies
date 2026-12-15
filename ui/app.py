@@ -2,9 +2,10 @@ import dash
 from dash import Input, Output, dcc, html
 import dash_bootstrap_components as dbc
 
+import config
 from ui.pages import actor_overview_page, start_page
 from ui.pages.actor_details import actor_details_layout
-import config
+
 
 #Fileheader
 #Create the Dash application with a shared navbar and URL-based page routing.

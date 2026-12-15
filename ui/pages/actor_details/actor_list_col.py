@@ -1,8 +1,11 @@
-from database.db_functions import actor_db
-from classes.actor import Actor
 import dash_bootstrap_components as dbc
 from dash import html
+
 import config
+from database.db_functions import actor_db
+from classes.actor import Actor
+
+
 
 #Fileheader
 #Render the left-hand actor list column and highlight the currently selected actor.

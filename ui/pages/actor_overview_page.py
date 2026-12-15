@@ -1,8 +1,9 @@
 import dash_bootstrap_components as dbc
 from dash import html
+
+import config
 from classes.actor import Actor
 from database.db_functions import actor_db
-import config
 
 #Fileheader
 #Render the overview page listing all actors and actresses with links to their details.

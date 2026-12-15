@@ -1,7 +1,8 @@
-from classes.actor import Actor
-import config
 import dash_bootstrap_components as dbc
 from dash import html
+
+import config
+from classes.actor import Actor
 from database import actor_analytics
 
 

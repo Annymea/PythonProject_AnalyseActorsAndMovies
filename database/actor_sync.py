@@ -1,5 +1,4 @@
-from api import tmdb_connection, tmdb_functions
-from api import wikidata_functions
+from api import tmdb_connection, tmdb_functions, wikidata_functions
 from classes.actor import Actor
 from database.db_functions import actor_db, movies_db, awards_db
 

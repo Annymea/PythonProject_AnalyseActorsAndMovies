@@ -1,4 +1,5 @@
 import sqlite3
+
 import config
 from classes.movie import Movie
 from database.sql_queries import lookup_queries, import_queries

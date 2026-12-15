@@ -1,4 +1,5 @@
 import sqlite3
+
 import config
 from database.sql_queries import import_queries
 
