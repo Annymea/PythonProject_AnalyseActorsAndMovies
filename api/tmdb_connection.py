@@ -1,7 +1,9 @@
 import os
 from dotenv import load_dotenv
-
 import config
+
+#Fileheader
+#Initialize and validate the TMDB API connection using the bearer token from .env.
 
 
 #Load the TMDB bearer token from the configured .env file.

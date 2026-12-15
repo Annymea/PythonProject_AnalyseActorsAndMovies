@@ -4,6 +4,10 @@ import sqlite3
 
 from classes.movie import Movie
 
+#Fileheader
+#Define the Actor data model and mapping methods for CSV, SQLite, and TMDB JSON data.
+
+
 
 #Represent an actor record with profile metadata, sync state, and related movies.
 @dataclass

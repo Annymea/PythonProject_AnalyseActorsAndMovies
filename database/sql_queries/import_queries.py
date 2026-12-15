@@ -1,3 +1,7 @@
+
+#Fileheader
+#Define SQLite INSERT and UPDATE queries for importing actors, movies, genres, awards, and links.
+
 insert_base_into_actors = """
     INSERT INTO actors 
     (name, ranking) 

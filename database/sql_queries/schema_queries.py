@@ -1,3 +1,7 @@
+#Fileheader
+#Define SQLite CREATE TABLE statements for actors, movies, genres, awards, and join tables.
+
+
 create_actors_table = """
     CREATE TABLE IF NOT EXISTS actors (
         actor_id INTEGER PRIMARY KEY,

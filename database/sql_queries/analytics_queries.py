@@ -1,3 +1,6 @@
+#Fileheader
+#Define SQLite queries for actor ratings, filmographies, genre counts, yearly averages, and awards.
+
 get_average_rating_of_actor = """
   SELECT AVG(m.rating)
   FROM movies m

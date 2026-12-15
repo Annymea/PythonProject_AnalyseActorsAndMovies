@@ -1,6 +1,10 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
 
+#Fileheader
+#Define the Movie data model and mapping methods for TMDB JSON and SQLite inserts.
+
+
 
 #Represent a movie record with TMDB metadata and optional internal database ID.
 @dataclass

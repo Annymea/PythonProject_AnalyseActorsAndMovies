@@ -1,3 +1,8 @@
+#Fileheader
+#Define SQLite SELECT queries to fetch actors and resolve internal IDs from TMDB IDs.
+
+
+
 get_all_actor = """
     SELECT *
     FROM actors;

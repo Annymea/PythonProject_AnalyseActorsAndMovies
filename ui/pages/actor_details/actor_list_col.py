@@ -1,4 +1,4 @@
-from database import database_functions
+from database.db_functions import actor_db
 from classes.actor import Actor
 import dash_bootstrap_components as dbc
 from dash import html
@@ -8,7 +8,7 @@ import config
 #Build the list column for actors and highlight the currently active actor.
 def actors_list_col(current_shown_id: int) -> html.Div:
     #Get actors from database
-    actors: list[Actor] = database_functions.get_all_actors()
+    actors: list[Actor] = actor_db.get_all_actors()
 
     if not actors: 
             shown_component = dbc.Alert(

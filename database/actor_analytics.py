@@ -3,7 +3,11 @@ import sqlite3
 
 from classes.movie import Movie
 import config
-from .sql_queries import sql_analytics_queries as sql_analytic
+from .sql_queries import analytics_queries as sql_analytic
+
+#Fileheader
+#Query SQLite to compute actor rating averages, top movies, filmographies, genre counts, and awards.
+
 
 
 @dataclass

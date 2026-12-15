@@ -1,4 +1,4 @@
-from database.database_init_functions import init_database
+from database.db_init import init_database
 from ui.app import create_app
 
 

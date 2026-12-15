@@ -4,7 +4,10 @@ import requests
 from classes.actor import Actor
 from classes.movie import Movie
 import config
-from . import api_connection as api_conn
+from . import tmdb_connection as api_conn
+
+#Fileheader
+#Fetch actor profiles, biographical details, movie credits, and genres from the TMDB API.
 
 
 #Fetch TMDB profile matches for a list of actors and attach IDs and portrait paths.

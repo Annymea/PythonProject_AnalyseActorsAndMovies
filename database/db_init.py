@@ -1,12 +1,19 @@
 import csv
 import sqlite3
 
-from api import api_connection, api_functions
+from api import tmdb_connection
+from api import tmdb_functions
 from classes.actor import Actor
 import config
-from database import database_functions
-from database.sql_queries import sql_create_queries as sql_create
-from database.sql_queries import sql_import_queries as sql_import
+from database.sql_queries import schema_queries as sql_create
+from database.sql_queries import import_queries as sql_import
+from database.db_functions import actor_db, movies_db
+
+
+#Fileheader
+#Initialize SQLite tables, import initial actors from CSV, and load global movie genres once.
+
+
 
 #Tables required by the application schema
 SQL_CREATE_STATEMENTS: list[str] = [
@@ -25,7 +32,7 @@ def init_database() -> bool:
         return False
 
     #TODO: Decide how to handle mismatched or changed actor lists in existing DBs
-    existing_actors = database_functions.get_all_actors()
+    existing_actors = actor_db.get_all_actors()
     if existing_actors:
         print(f"{len(existing_actors)} actors already in DB, skipping CSV import.")
     else:
@@ -107,17 +114,17 @@ def _ensure_genres_loaded() -> None:
     if _has_existing_genres():
         return
 
-    token = api_connection.init_api_connection()
+    token = tmdb_connection.init_api_connection()
     if not token:
         print("No TMDB token available, skipping genre import.")
         return
 
-    genres = api_functions.get_movie_genres(token)
+    genres = tmdb_functions.get_movie_genres(token)
     if not genres:
         print("No genres returned from TMDB.")
         return
 
-    if database_functions.import_genres(genres):
+    if movies_db.import_genres(genres):
         print(f"Imported {len(genres)} movie genres into DB.")
 
 
