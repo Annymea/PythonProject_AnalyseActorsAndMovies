@@ -1,11 +1,12 @@
 import dash
 import dash_bootstrap_components as dbc
-from dash import Input, Output, dcc, html
+from dash import Input, Output, State, ctx, dcc, html, no_update
 from dash_bootstrap_templates import load_figure_template
 
 import config
 from ui.pages import actor_overview_page, start_page
 from ui.pages.actor_details import actor_details_layout, actor_list_col, actor_details_col
+
 
 
 #Fileheader
@@ -108,5 +109,52 @@ def create_app() -> dash.Dash:
         return actor_details_col.actor_details_col(actor_id)
 
 
+    #Apply or clear the filters for the actor's full movie table.
+    @app.callback(
+        Output("all-movies-table-container", "children"),
+        Output("all-movies-name-filter", "value"),
+        Output("all-movies-year-filter", "value"),
+        Output("all-movies-rating-filter", "value"),
+        Input("all-movies-apply-btn", "n_clicks"),
+        Input("all-movies-reset-btn", "n_clicks"),
+        Input("all-movies-name-filter", "n_submit"),
+        Input("all-movies-year-filter", "n_submit"),
+        Input("all-movies-rating-filter", "n_submit"),
+        State("all-movies-name-filter", "value"),
+        State("all-movies-year-filter", "value"),
+        State("all-movies-rating-filter", "value"),
+        State("all-movies-store", "data"),
+        prevent_initial_call=True,
+    )
+    def update_actor_all_movies(
+        _apply_clicks: int | None,
+        _reset_clicks: int | None,
+        _name_submit: int | None,
+        _year_submit: int | None,
+        _rating_submit: int | None,
+        name_query: str | None,
+        year_filter: int | float | str | None,
+        min_rating: int | float | str | None,
+        movies_data: list[dict] | None,
+    ):
+        if ctx.triggered_id == "all-movies-reset-btn":
+            return (
+                actor_details_col.build_all_movies_table(movies_data=movies_data),
+                "",
+                None,
+                None,
+            )
+
+        return (
+            actor_details_col.build_all_movies_table(
+                movies_data=movies_data,
+                name_query=name_query,
+                year_filter=year_filter,
+                min_rating=min_rating,
+            ),
+            no_update,
+            no_update,
+            no_update,
+        )
     
     return app
