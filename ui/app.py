@@ -3,8 +3,11 @@ from dash import Input, Output, dcc, html
 import dash_bootstrap_components as dbc
 
 from ui.pages import actor_overview_page, start_page
-from ui.pages.actor_details import actor_details_page
+from ui.pages.actor_details import actor_details_layout
 import config
+
+#Fileheader
+#Create the Dash application with a shared navbar and URL-based page routing.
 
 
 
@@ -56,7 +59,7 @@ def create_app() -> dash.Dash:
 
         if pathname.startswith(config.ROUTE_ACTOR_DETAILS_PREFIX):
             actor_id = _extract_actor_id(pathname)
-            return actor_details_page.actor_details_content(actor_id)
+            return actor_details_layout.actor_details_content(actor_id)
 
         return start_page.start_page_content()
 

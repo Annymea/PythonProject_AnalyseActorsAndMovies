@@ -4,6 +4,9 @@ import dash_bootstrap_components as dbc
 from dash import html
 import config
 
+#Fileheader
+#Render the left-hand actor list column and highlight the currently selected actor.
+
 
 #Build the list column for actors and highlight the currently active actor.
 def actors_list_col(current_shown_id: int) -> html.Div:

@@ -2,6 +2,9 @@ import dash_bootstrap_components as dbc
 from dash import html
 import config
 
+#Fileheader
+#Render the start page with project overview, student details, feature list, and entry button.
+
 
 #Render the start page with project overview, student details, and entry button.
 def start_page_content() -> html.Div:

@@ -4,6 +4,10 @@ from classes.actor import Actor
 from database.db_functions import actor_db
 import config
 
+#Fileheader
+#Render the overview page listing all actors and actresses with links to their details.
+
+
 #Render the overview page listing all actors and actresses.
 def actor_overview_content() -> html.Div:
     #Load actors from DB
