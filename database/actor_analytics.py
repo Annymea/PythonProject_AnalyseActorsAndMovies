@@ -9,7 +9,6 @@ from database.sql_queries import analytics_queries
 #Query SQLite to compute actor rating averages, top movies, filmographies, genre counts, and awards.
 
 
-
 @dataclass
 class TopMovieResult:
     movie: Movie
@@ -22,6 +21,14 @@ def _connect_db(as_row: bool = False) -> sqlite3.Connection:
     if as_row:
         conn.row_factory = sqlite3.Row
     return conn
+
+
+#Normalize positive movie ratings and treat missing or 0.0 ratings as None.
+def _parse_valid_rating(raw_rating: float | int | None) -> float | None:
+    if raw_rating is None:
+        return None
+    rating_val = float(raw_rating)
+    return rating_val if rating_val > 0 else None
 
 
 #Calculate the overall average rating for an actor rounded to two decimals.
@@ -61,7 +68,7 @@ def get_actor_top_movies(actor_id: int, limit: int = 5) -> list[TopMovieResult]:
                 title=row["title"],
                 id=int(row["movie_id"]) if row["movie_id"] is not None else None,
                 release_date=row["release_date"],
-                rating=float(row["rating"]) if row["rating"] is not None else None,
+                rating=_parse_valid_rating(row["rating"]),
             )
             #Split aggregated genre titles from GROUP_CONCAT into clean names
             raw_genres = row["genres"] if "genres" in row.keys() and row["genres"] else ""
@@ -93,7 +100,7 @@ def get_actor_all_movies(actor_id: int) -> list[Movie]:
                 title=row["title"],
                 id=int(row["movie_id"]) if row["movie_id"] is not None else None,
                 release_date=row["release_date"],
-                rating=float(row["rating"]) if row["rating"] is not None else None,
+                rating=_parse_valid_rating(row["rating"]),
             )
             for row in rows
         ]

@@ -88,7 +88,7 @@ def _build_actor_accordions(actor_id: int, actor_name: str) -> dbc.Accordion:
 
 #-------------------- accordion functions --------------------------------
 
-#Build the accordion section containing the yearly average rating chart.
+#Build the accordion section containing the yearly average rating chart and note.
 def _build_yearly_rating_section(actor_id: int, actor_name: str):
     yearly_ratings = (
         actor_analytics.get_actor_yearly_average_ratings(actor_id)
@@ -99,10 +99,19 @@ def _build_yearly_rating_section(actor_id: int, actor_name: str):
         return html.P("No yearly rating data found.", className="text-muted mb-0")
 
     fig = actor_charts.build_yearly_rating_figure(yearly_ratings, actor_name)
-    return dcc.Graph(figure=fig, config={"displayModeBar": False})
+    return html.Div(
+        [
+            dcc.Graph(figure=fig, config={"displayModeBar": False}),
+            html.P(
+                "Note: Movies without a rating or with a rating of 0.0 are excluded "
+                "from this calculation so that unrated titles do not distort the average.",
+                className="mt-2 mb-0",
+            ),
+        ]
+    )
 
 
-#Build the accordion section containing the genre distribution chart.
+#Build the accordion section containing the genre distribution chart and note.
 def _build_genres_section(actor_id: int, actor_name: str):
     genre_counts = (
         actor_analytics.get_actor_genre_counts(actor_id)
@@ -113,7 +122,17 @@ def _build_genres_section(actor_id: int, actor_name: str):
         return html.P("No genre data found.", className="text-muted mb-0")
 
     fig = actor_charts.build_genre_figure(genre_counts, actor_name)
-    return dcc.Graph(figure=fig, config={"displayModeBar": False})
+    return html.Div(
+        [
+            dcc.Graph(figure=fig, config={"displayModeBar": False}),
+            html.P(
+                "Note: Shows how many movies of each genre the actor appeared in. "
+                "Since a movie can belong to multiple genres, titles with several "
+                "genres are counted once per matching genre.",
+                className="mt-2 mb-0",
+            ),
+        ]
+    )
 
 
 

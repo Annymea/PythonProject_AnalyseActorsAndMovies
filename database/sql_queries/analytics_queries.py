@@ -1,12 +1,14 @@
 #Fileheader
 #Define SQLite queries for actor ratings, filmographies, genre counts, yearly averages, and awards.
 
+#Calculate overall average rating for an actor excluding unrated movies and documentaries.
 get_average_rating_of_actor = """
   SELECT AVG(m.rating)
   FROM movies m
   JOIN actor_movie am ON m.movie_id = am.movie_id
   WHERE am.actor_id = ?
     AND m.rating IS NOT NULL
+    AND m.rating > 0
     AND NOT EXISTS (
       SELECT 1
       FROM movie_genre mg_doc
@@ -16,6 +18,7 @@ get_average_rating_of_actor = """
     );
   """
 
+#Fetch top-rated movies for an actor with aggregated genres, excluding unrated movies and documentaries.
 get_top_movies_of_actor = """
   SELECT
       m.movie_id,
@@ -30,6 +33,7 @@ get_top_movies_of_actor = """
   LEFT JOIN genres g ON mg.genre_id = g.genre_id
   WHERE am.actor_id = ?
     AND m.rating IS NOT NULL
+    AND m.rating > 0
     AND NOT EXISTS (
         SELECT 1
         FROM movie_genre mg_doc
@@ -42,6 +46,7 @@ get_top_movies_of_actor = """
   LIMIT ?;
   """
 
+#Fetch all movies linked to an actor ordered by release date and title.
 get_all_movies_of_actor = """
   SELECT
       m.movie_id,
@@ -58,6 +63,7 @@ get_all_movies_of_actor = """
       m.title ASC;
   """
 
+#Count movies per genre for an actor excluding documentaries.
 get_genre_counts_of_actor = """
   SELECT
       g.title AS genre_title,
@@ -77,6 +83,7 @@ get_genre_counts_of_actor = """
   ORDER BY movie_count DESC, g.title ASC;
   """
 
+#Calculate yearly average ratings and movie counts excluding unrated movies and documentaries.
 get_yearly_average_rating_of_actor = """
   SELECT
       SUBSTR(m.release_date, 1, 4) AS release_year,
@@ -86,6 +93,7 @@ get_yearly_average_rating_of_actor = """
   JOIN actor_movie am ON m.movie_id = am.movie_id
   WHERE am.actor_id = ?
   AND m.rating IS NOT NULL
+  AND m.rating > 0
   AND m.release_date IS NOT NULL
   AND LENGTH(SUBSTR(m.release_date, 1, 4)) = 4
   AND SUBSTR(m.release_date, 1, 4) GLOB '[0-9][0-9][0-9][0-9]'
@@ -100,6 +108,7 @@ get_yearly_average_rating_of_actor = """
   ORDER BY release_year ASC;
   """
 
+#Fetch all awards for an actor with optional linked movie title.
 get_awards_of_actor = """
 SELECT
     a.award_id,

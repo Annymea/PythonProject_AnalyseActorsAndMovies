@@ -1,6 +1,7 @@
 import dash
-from dash import Input, Output, dcc, html, ClientsideFunction
 import dash_bootstrap_components as dbc
+from dash import Input, Output, dcc, html
+from dash_bootstrap_templates import load_figure_template
 
 import config
 from ui.pages import actor_overview_page, start_page
@@ -37,6 +38,7 @@ def create_app() -> dash.Dash:
         external_stylesheets=[dbc.themes.MINTY],
         suppress_callback_exceptions=True,
     )
+    load_figure_template("minty")
 
     app.layout = html.Div(
         className="vh-100 d-flex flex-column",
@@ -65,13 +67,22 @@ def create_app() -> dash.Dash:
 
         return start_page.start_page_content()
 
-    #Filter the actor details list when the search input changes.
+    #Filter the actor details list and keep the currently active actor highlighted.
     @app.callback(
         Output("actor-list-container", "children"),
         Input("actor-search-input", "value"),
+        Input("url", "pathname"),
     )
-    def filter_actors_list(search_query: str | None):
-        return actor_list_col.build_actor_list_items(search_query=search_query)
+    def filter_actors_list(search_query: str | None, pathname: str | None):
+        current_id = (
+            _extract_actor_id(pathname)
+            if pathname and pathname.startswith(config.ROUTE_ACTOR_DETAILS_PREFIX)
+            else None
+        )
+        return actor_list_col.build_actor_list_items(
+            search_query=search_query,
+            current_shown_id=current_id,
+        )
 
 
     #Filter the overview actor list when the search input changes.

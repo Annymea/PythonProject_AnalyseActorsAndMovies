@@ -1,10 +1,10 @@
-import plotly.graph_objects as go
-
 #Fileheader
 #Build Plotly figures for yearly average movie ratings and actor genre counts.
 
+import plotly.graph_objects as go
 
-#Build a bar chart showing the actor's average movie rating per release year.
+
+#Build a line chart showing the actor's average movie rating per release year.
 def build_yearly_rating_figure(
     yearly_ratings: list[tuple[str, float, int]], actor_name: str
 ) -> go.Figure:
@@ -14,6 +14,7 @@ def build_yearly_rating_figure(
             title=f"Average Rating per Year – {actor_name}",
             xaxis_title="Year",
             yaxis_title="Average Rating (0–10)",
+            template="minty",
             annotations=[
                 {
                     "text": "No yearly rating data available",
@@ -27,25 +28,46 @@ def build_yearly_rating_figure(
         )
         return fig
 
-    years = [item[0] for item in yearly_ratings]
-    avgs = [item[1] for item in yearly_ratings]
-    counts = [item[2] for item in yearly_ratings]
+    years: list[int] = [int(item[0]) for item in yearly_ratings]
+    avgs: list[float] = [item[1] for item in yearly_ratings]
+    counts: list[int] = [item[2] for item in yearly_ratings]
+
+    #Align first tick to a clean 5-year boundary
+    start_tick: int = (min(years) // 5) * 5
 
     fig.add_trace(
-        go.Bar(
+        go.Scatter(
             x=years,
             y=avgs,
-            text=[f"{avg:.2f} ({cnt})" for avg, cnt in zip(avgs, counts)],
-            textposition="outside",
+            mode="lines+markers",
+            text=[f"{avg:.1f}" for avg in avgs],
+            textposition="top center",
+            textfont={"size": 12},
+            line={"width": 3},
+            marker={"size": 8},
+            cliponaxis=False,
             name="Avg Rating",
+            customdata=counts,
+            hovertemplate=(
+                "Year: %{x}<br>"
+                "Avg Rating: %{y:.2f} / 10<br>"
+                "Movies: %{customdata}<extra></extra>"
+            ),
         )
     )
     fig.update_layout(
         title=f"Average Rating per Year – {actor_name}",
         xaxis_title="Release Year",
         yaxis_title="Average Rating (0–10)",
-        yaxis={"range": [0, 10.5]},
-        template="plotly_white",
+        xaxis={
+            "tickmode": "linear",
+            "tick0": start_tick,
+            "dtick": 5,
+            "tickformat": "d",
+            "range": [min(years) - 1, max(years) + 1],
+        },
+        yaxis={"range": [0, 10.8]},
+        template="minty",
     )
     return fig
 
@@ -58,6 +80,7 @@ def build_genre_figure(
     if not genre_counts:
         fig.update_layout(
             title=f"Movie Genres – {actor_name}",
+            template="minty",
             annotations=[
                 {
                     "text": "No genre data available",
@@ -71,8 +94,9 @@ def build_genre_figure(
         )
         return fig
 
-    genres = [item[0] for item in genre_counts]
-    counts = [item[1] for item in genre_counts]
+    genres: list[str] = [item[0] for item in genre_counts]
+    counts: list[int] = [item[1] for item in genre_counts]
+    max_count: int = max(counts)
 
     fig.add_trace(
         go.Bar(
@@ -81,6 +105,9 @@ def build_genre_figure(
             orientation="h",
             text=counts,
             textposition="outside",
+            textfont={"size": 13},
+            constraintext="none",
+            cliponaxis=False,
             name="Movies",
         )
     )
@@ -88,7 +115,8 @@ def build_genre_figure(
         title=f"Genres per Actor – {actor_name}",
         xaxis_title="Number of Movies",
         yaxis_title="Genre",
+        xaxis={"range": [0, max_count * 1.15]},
         yaxis={"autorange": "reversed"},
-        template="plotly_white",
+        template="minty",
     )
     return fig

@@ -11,30 +11,28 @@ from ui.pages.actor_details import actor_list_col
 def actor_details_content(actor_id: int) -> dbc.Container:
     return dbc.Container(
         fluid=True,
-        className="py-2",
+        className="h-100 py-2",
         children=[
             dbc.Row(
-                className="g-0",
+                className="h-100 g-0",
                 children=[
                     dbc.Col(
                         actor_list_col.actors_list_col(actor_id),
                         md=3,
-                        className="border-end",
+                        className="h-100 overflow-hidden border-end",
                     ),
                     dbc.Col(
                         md=9,
-                        className="p-4",
+                        className="h-100 overflow-auto p-4",
                         children=[
                             dbc.Spinner(
                                 id="actor-details-loading",
                                 color="primary",
                                 type="border",
-                                spinner_style={
-                                    "width": "3rem",
-                                    "height": "3rem",
-                                    "marginTop": "35vh",
-                                },
-                                children=html.Div(id="actor-details-container"),
+                                spinner_class_name="d-block mx-auto my-5",
+                                children=html.Div(
+                                    id="actor-details-container",
+                                ),
                             )
                         ],
                     ),
