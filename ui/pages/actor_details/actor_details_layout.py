@@ -1,40 +1,44 @@
+#Fileheader
+#Build the two-column master-detail layout with a mint spinner on the right column.
+
 import dash_bootstrap_components as dbc
 from dash import html
 
-from ui.pages.actor_details import actor_details_col, actor_list_col
-
-#Fileheader
-#Build the two-column master-detail layout with the actor list on the left and details on the right.
+from ui.pages.actor_details import actor_list_col
 
 
-#Build the two-column master-detail layout for a selected actor.
-def actor_details_content(actor_id: int) -> html.Div:
-    content = dbc.Container(
+#Build the two-column layout with the actor list on the left and a loading wrapper on the right.
+def actor_details_content(actor_id: int) -> dbc.Container:
+    return dbc.Container(
         fluid=True,
-        className="h-100 py-2",
+        className="py-2",
         children=[
             dbc.Row(
-                className="h-100",
-                children = [
+                className="g-0",
+                children=[
                     dbc.Col(
-                        actor_list_col.actors_list_col(actor_id), 
-                        md=3, 
-                        className="h-100 overflow-auto"
+                        actor_list_col.actors_list_col(actor_id),
+                        md=3,
+                        className="border-end",
                     ),
                     dbc.Col(
-                        actor_details_col.actor_details_col(actor_id), 
-                        md=9, 
-                        className="h-100 overflow-auto"
-                    )
-                ]
+                        md=9,
+                        className="p-4",
+                        children=[
+                            dbc.Spinner(
+                                id="actor-details-loading",
+                                color="primary",
+                                type="border",
+                                spinner_style={
+                                    "width": "3rem",
+                                    "height": "3rem",
+                                    "marginTop": "35vh",
+                                },
+                                children=html.Div(id="actor-details-container"),
+                            )
+                        ],
+                    ),
+                ],
             )
-        ]
+        ],
     )
-    
-    return content
-
-
-
-
-
-

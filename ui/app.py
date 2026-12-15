@@ -1,10 +1,10 @@
 import dash
-from dash import Input, Output, dcc, html
+from dash import Input, Output, dcc, html, ClientsideFunction
 import dash_bootstrap_components as dbc
 
 import config
 from ui.pages import actor_overview_page, start_page
-from ui.pages.actor_details import actor_details_layout, actor_list_col
+from ui.pages.actor_details import actor_details_layout, actor_list_col, actor_details_col
 
 
 #Fileheader
@@ -81,6 +81,21 @@ def create_app() -> dash.Dash:
     )
     def filter_overview_actors(search_query: str | None):
         return actor_overview_page.build_overview_actor_list(search_query=search_query)
+
+
+
+    #Render the right-hand actor details column inside its loading wrapper.
+    @app.callback(
+        Output("actor-details-container", "children"),
+        Input("url", "pathname"),
+    )
+    def render_actor_details(pathname: str | None):
+        if not pathname or not pathname.startswith(config.ROUTE_ACTOR_DETAILS_PREFIX):
+            return dash.no_update
+
+        actor_id = _extract_actor_id(pathname)
+        return actor_details_col.actor_details_col(actor_id)
+
 
     
     return app
