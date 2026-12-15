@@ -1,6 +1,7 @@
 import dash_bootstrap_components as dbc
 from dash import dcc, html
 
+from classes.actor import Actor
 import config
 from database import actor_analytics, actor_sync
 from database.db_functions import actor_db
@@ -24,7 +25,7 @@ def actor_details_col(actor_id: int | None) -> dbc.Container:
             ]
         )
 
-    #Trigger lazy loading so first-time selections fetch missing API/award data
+    #Load missing API/award data on demand
     actor_sync.ensure_actor_loaded(actor_id)
     actor = actor_db.get_actor_by_id(actor_id)
 
@@ -40,31 +41,34 @@ def actor_details_col(actor_id: int | None) -> dbc.Container:
             html.Div(
                 [
                     actor_header.build_actor_header(actor),
-                    actor_header.build_actor_biography(actor),
-                    _build_actor_accordions(actor_id, actor.name),
+                    _build_actor_accordions(actor, actor_id),
                 ]
             )
         ]
     )
 
 
-#Build expandable sections for rankings, charts, awards, and filmography.
-def _build_actor_accordions(actor_id: int, actor_name: str) -> dbc.Accordion:
+#Build expandable sections for biography, rankings, charts, awards, and filmography.
+def _build_actor_accordions(actor: Actor, actor_id: int) -> dbc.Accordion:
     return dbc.Accordion(
         start_collapsed=True,
         always_open=True,
         children=[
+            dbc.AccordionItem(
+                title="Biographie",
+                children=actor_header.build_actor_biography(actor),
+            ),
             dbc.AccordionItem(
                 title="Top 5 Filme",
                 children=_build_top_movies_table(actor_id),
             ),
             dbc.AccordionItem(
                 title="Average Rating over All years",
-                children=_build_yearly_rating_section(actor_id, actor_name),
+                children=_build_yearly_rating_section(actor_id, actor.name),
             ),
             dbc.AccordionItem(
                 title="Genres",
-                children=_build_genres_section(actor_id, actor_name),
+                children=_build_genres_section(actor_id, actor.name),
             ),
             dbc.AccordionItem(
                 title="Awards",
@@ -341,7 +345,7 @@ def _extract_year(release_date: str | None) -> str:
     if not release_date:
         return "N/A"
     year = str(release_date)[:4]
-    #Guard against partial or malformed date strings in the database
+    #Guard against partial or malformed date strings
     return year if len(year) == 4 and year.isdigit() else "N/A"
 
 

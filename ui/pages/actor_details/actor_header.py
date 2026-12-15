@@ -18,10 +18,9 @@ GENDER_LABELS: dict[int, str] = {
 }
 
 
-
 #Build the top profile section containing key metadata and portrait image.
 def build_actor_header(actor: Actor) -> dbc.Row:
-    # Only query average rating when an internal database ID is available
+    #Query average rating when internal DB ID exists
     avg_rating = (
         actor_analytics.get_actor_average_rating(actor.internal_id)
         if actor.internal_id is not None
@@ -51,18 +50,15 @@ def build_actor_header(actor: Actor) -> dbc.Row:
     )
 
 
-
-
 #Build the actor portrait image or a placeholder card if missing.
 def _build_actor_image(actor: Actor):
-    
     if not actor.image_url:
         return dbc.Card(
             dbc.CardBody("No image available", className="text-center text-muted py-5"),
             className="bg-light",
         )
 
-    # Support both full URLs and relative TMDB image paths
+    #Support both full URLs and relative TMDB image paths
     img_src = (
         actor.image_url
         if actor.image_url.startswith("http")
@@ -75,25 +71,19 @@ def _build_actor_image(actor: Actor):
     )
 
 
-
-
-#Render the actor biography split into clean paragraphs.
+#Render the actor biography split into clean paragraphs for the accordion body.
 def build_actor_biography(actor: Actor) -> html.Div:
-    
-    if not actor.biography:
-        paragraphs = [html.P("No biography available.", className="text-muted")]
+    lines = [
+        line.strip()
+        for line in (actor.biography or "").splitlines()
+        if line.strip()
+    ]
+    if not lines:
+        paragraphs = [html.P("No biography available.", className="text-muted mb-0")]
     else:
-        # Ignore empty lines so consecutive line breaks do not create blank paragraphs
         paragraphs = [
-            html.P(line.strip(), className="mb-2")
-            for line in actor.biography.splitlines()
-            if line.strip()
+            html.P(line, className="mb-2" if idx < len(lines) - 1 else "mb-0")
+            for idx, line in enumerate(lines)
         ]
 
-    return html.Div(
-        className="mb-4",
-        children=[
-            html.H5("Biographie"),
-            *paragraphs,
-        ],
-    )
+    return html.Div(children=paragraphs)
