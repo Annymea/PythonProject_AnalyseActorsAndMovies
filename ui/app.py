@@ -4,7 +4,7 @@ import dash_bootstrap_components as dbc
 
 import config
 from ui.pages import actor_overview_page, start_page
-from ui.pages.actor_details import actor_details_layout
+from ui.pages.actor_details import actor_details_layout, actor_list_col
 
 
 #Fileheader
@@ -35,6 +35,7 @@ def create_app() -> dash.Dash:
     app = dash.Dash(
         __name__,
         external_stylesheets=[dbc.themes.MINTY],
+        suppress_callback_exceptions=True,
     )
 
     app.layout = html.Div(
@@ -64,4 +65,22 @@ def create_app() -> dash.Dash:
 
         return start_page.start_page_content()
 
+    #Filter the actor details list when the search input changes.
+    @app.callback(
+        Output("actor-list-container", "children"),
+        Input("actor-search-input", "value"),
+    )
+    def filter_actors_list(search_query: str | None):
+        return actor_list_col.build_actor_list_items(search_query=search_query)
+
+
+    #Filter the overview actor list when the search input changes.
+    @app.callback(
+        Output("overview-list-container", "children"),
+        Input("overview-search-input", "value"),
+    )
+    def filter_overview_actors(search_query: str | None):
+        return actor_overview_page.build_overview_actor_list(search_query=search_query)
+
+    
     return app
