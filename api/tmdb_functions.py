@@ -3,7 +3,7 @@ import requests
 
 from classes.actor import Actor
 from classes.movie import Movie
-import config
+from . import api_config
 from . import tmdb_connection as api_conn
 
 #Fileheader
@@ -19,8 +19,8 @@ def get_actor_profiles(token: str | None, actors: list[Actor]) -> list[Actor]:
 
     for actor in actors:
         response = send_request(
-            token=token,
-            endpoint="/search/person",
+            token = token,
+            endpoint = api_config.TMDB_SEARCH_PERSON_ENDPOINT,
             params={"query": actor.name},
         )
         if response is None:
@@ -55,7 +55,9 @@ def get_actor_details(token: str | None, actors: list[Actor]) -> list[Actor]:
 
         response = send_request(
             token=token,
-            endpoint=f"/person/{actor.tmdb_id}",
+            endpoint= api_config.TMDB_PERSON_DETAILS_ENDPOINT.format(
+                actor_id=actor.tmdb_id
+            ),
         )
         if response is None:
             continue
@@ -75,8 +77,10 @@ def get_movies_of_actor(token: str | None, actor: Actor) -> list[Movie]:
         return []
 
     response = send_request(
-        token=token,
-        endpoint=f"/person/{actor.tmdb_id}/movie_credits",
+        token = token,
+        endpoint = api_config.TMDB_PERSON_MOVIE_CREDITS_ENDPOINT.format(
+            actor_id=actor.tmdb_id
+        ),
     )
     if response is None:
         return []
@@ -100,8 +104,8 @@ def get_movie_genres(token: str | None) -> list[tuple[int, str]]:
         return []
 
     response = send_request(
-        token=token,
-        endpoint="/genre/movie/list",
+        token = token,
+        endpoint = api_config.TMDB_MOVIE_GENRES_ENDPOINT
     )
     if response is None:
         return []
@@ -125,12 +129,12 @@ def send_request(
     token: str | None,
     endpoint: str,
     params: dict[str, Any] | None = None,
-    timeout: int = config.REQUEST_TIMEOUT_SECONDS,
+    timeout: int = api_config.REQUEST_TIMEOUT_SECONDS,
 ) -> requests.Response | None:
     if not api_conn.check_token(token):
         return None
 
-    url = f"{config.TMDB_BASE_URL}{endpoint}"
+    url = f"{api_config.TMDB_BASE_URL}{endpoint}"
     headers = {
         "accept": "application/json",
         "Authorization": f"Bearer {token}",

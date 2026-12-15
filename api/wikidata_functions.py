@@ -3,20 +3,20 @@ from typing import Any
 import requests
 
 from classes.actor import Actor
-import config
+from . import api_config
 
 
 #Send a SPARQL query to Wikidata and return the raw result bindings.
 def _send_sparql_request(
-    query: str, timeout: int = config.REQUEST_TIMEOUT_SECONDS
+    query: str, timeout: int = api_config.REQUEST_TIMEOUT_SECONDS
 ) -> list[dict[str, Any]]:
     headers = {
         "Accept": "application/sparql-results+json",
-        "User-Agent": config.WIKIDATA_USER_AGENT,
+        "User-Agent": api_config.WIKIDATA_USER_AGENT,
     }
     try:
         response = requests.get(
-            config.WIKIDATA_SPARQL_URL,
+            api_config.WIKIDATA_SPARQL_URL,
             params={"query": query, "format": "json"},
             headers=headers,
             timeout=timeout,
