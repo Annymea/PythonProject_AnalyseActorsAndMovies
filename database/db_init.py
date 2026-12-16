@@ -29,7 +29,6 @@ def init_database() -> bool:
     if not create_database():
         return False
 
-    #TODO: Decide how to handle mismatched or changed actor lists in existing DBs
     existing_actors = actor_db.get_all_actors()
     if existing_actors:
         print(f"{len(existing_actors)} actors already in DB, skipping CSV import.")
