@@ -10,7 +10,7 @@ This interactive Dash web application collects, stores, and analyzes data about
 50 Hollywood actors and actresses using a local CSV file, the TMDB API, and
 Wikidata. All retrieved data is cached in a local SQLite database.
 
-Key Features:
+### Key Features:
 - Searchable overview and profile details (ranking, birth date, gender,
   biography, portrait, and overall average rating)
 - Complete, filterable filmography and Top 5 highest-rated movies (with genres)
@@ -21,7 +21,7 @@ Key Features:
 ## 2. PRE-LOADED DEMO DATA (NO TMDB ACCOUNT REQUIRED)
 
 This submission includes a partially pre-populated SQLite database
-("database/actors_and_movies.db") in which actors #1, #2, #4, and #9 are
+("database/actors_and_movies.db") in which actors #1-#10 are
 already fully loaded with their profiles, movies, genres, and awards.
 
 You can run the application and test all features with these four actors
@@ -36,7 +36,7 @@ A TMDB token is only required if you wish to load additional actors on demand.
   free TMDB API Read Access Token (Bearer Token):
   https://www.themoviedb.org/settings/api
 
-Required Python Packages:
+### Required Python Packages:
 - dash
 - dash-bootstrap-components
 - dash-bootstrap-templates
