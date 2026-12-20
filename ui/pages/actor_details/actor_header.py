@@ -33,7 +33,7 @@ def build_actor_header(actor: Actor) -> dbc.Row:
         md=8,
         children=[
             html.H1(actor.name, className="mb-3"),
-            html.P(f"Geburtstag: {actor.birthdate or 'N/A'}", className="mb-1"),
+            html.P(f"Birthday: {actor.birthdate or 'N/A'}", className="mb-1"),
             html.P(f"Gender: {gender_text}", className="mb-1"),
             html.P(f"Average Rating: {avg_text}", className="mb-0"),
         ],

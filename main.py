@@ -11,7 +11,7 @@ def main() -> None:
     if not init_database(): return
     
     start_app = create_app()
-    start_app.run(debug=True)
+    start_app.run(debug=False)
 
 
 if __name__ == "__main__":
